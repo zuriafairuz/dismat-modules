@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>MAT210 Section 5.3 — Partitions and Equivalence Classes</title>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* Shared semantic tokens */
+      --positive: #00703c;
+      --positive-container: #e6f2ec;
+      --error-container: #fdecea;
+      --warning: #944600;
+      --warning-container: #fef4e6;
+      --focus: var(--focus-yellow);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.25rem, 1.4rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.05rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top index header */
+    .module-header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) 0 var(--space-lg);
+    }
+
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .title-block {
+      padding: var(--space-lg) 0 var(--space-md) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      max-width: 68ch;
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md) 0;
+      line-height: 1.45;
+      max-width: 65ch;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+
+    .status-tag--positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+
+    .status-tag--error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .status-tag--neutral {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* Typography & prose */
+    .main-column {
+      max-width: 68ch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      margin: var(--space-lg) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--body-size);
+      margin: var(--space-md) 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+
+    ul, ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+      max-width: 65ch;
+    }
+
+    li + li {
+      margin-top: var(--space-xs);
+    }
+
+    a {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover {
+      text-decoration-thickness: 3px;
+    }
+    a:visited {
+      color: var(--secondary);
+    }
+    a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Step badges & phase headings */
+    .phase-section {
+      padding-top: var(--space-lg);
+      border-top: 2px solid var(--on-surface);
+    }
+
+    .phase-heading-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 1rem;
+      border-radius: var(--rounded);
+      margin-top: 2px;
+    }
+
+    .step-badge--done {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+
+    .phase-time {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Inset callouts */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+
+    .inset--plain {
+      border-left: var(--inset-rule);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-md) 0;
+    }
+
+    .inset--positive {
+      border-left: 5px solid var(--positive);
+      background: var(--positive-container);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+
+    .inset--error {
+      border-left: 5px solid var(--error);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-sm) 0;
+    }
+
+    .inset-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-primary-container);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    /* Buttons */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: 0.6875rem var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: var(--button-ground);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+    .button:hover {
+      background: var(--tertiary);
+    }
+    .button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+    .button--secondary:hover {
+      background: var(--surface-container);
+    }
+    .button--secondary:active {
+      background: var(--surface-container-high);
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .button--small {
+      font-size: 0.9375rem;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+    }
+
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm) var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    /* Form inputs & controls */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+      max-width: 440px;
+    }
+
+    .field-group--error {
+      border-left: 5px solid var(--error);
+      padding-left: var(--space-md);
+    }
+
+    .field-label {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+
+    .field-hint {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .field-error-msg {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--error);
+      margin: 0;
+    }
+
+    .text-input, .select-input {
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.5625rem 0.75rem;
+      min-height: 44px;
+      width: 100%;
+    }
+    .select-input {
+      padding-right: 2rem;
+    }
+
+    .text-input--error {
+      border-color: var(--error);
+    }
+
+    /* Radio & Checkbox groups */
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin: var(--space-sm) 0 var(--space-md) 0;
+    }
+
+    .choice-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .choice-item:hover {
+      background: var(--surface-container-low);
+    }
+    .choice-item input {
+      width: 22px;
+      height: 22px;
+      margin: 2px 0 0 0;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .choice-item span {
+      line-height: 1.45;
+    }
+
+    /* Self-check containers */
+    .self-check {
+      border-top: 1px solid var(--outline);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-md) 0 var(--space-lg) 0;
+      margin: var(--space-lg) 0;
+    }
+
+    .self-check-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .feedback-box {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 5px solid var(--outline-variant);
+      background: var(--surface-container-low);
+    }
+    .feedback-box--pass {
+      border-left-color: var(--positive);
+      background: var(--positive-container);
+    }
+    .feedback-box--fail {
+      border-left-color: var(--error);
+      background: var(--background);
+      border-top: 1px solid var(--outline-variant);
+      border-right: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .feedback-title {
+      font-weight: 700;
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .feedback-box--fail .feedback-title {
+      color: var(--error);
+    }
+    .feedback-box--pass .feedback-title {
+      color: var(--positive);
+    }
+
+    /* Expandable hints (details/summary) */
+    details.hint-box {
+      margin-top: var(--space-md);
+      border-left: 5px solid var(--outline-variant);
+      padding-left: var(--space-md);
+    }
+    details.hint-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--tertiary);
+      padding: var(--space-xs) 0;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    details.hint-box[open] summary {
+      margin-bottom: var(--space-xs);
+    }
+    .hint-content {
+      color: var(--on-surface);
+      padding: var(--space-xs) 0;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: var(--space-md) 0;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table th {
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 2px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-sm);
+    }
+    table.data-table td {
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-sm);
+      vertical-align: top;
+    }
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+    }
+
+    /* Interactive pair matrix */
+    .matrix-grid {
+      display: inline-grid;
+      gap: var(--space-xs);
+      margin: var(--space-sm) 0 var(--space-md) 0;
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+      border: 1px solid var(--outline-variant);
+    }
+    .matrix-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      min-width: 48px;
+      min-height: 36px;
+      color: var(--on-surface);
+    }
+    .matrix-cell {
+      min-width: 56px;
+      min-height: 44px;
+      padding: var(--space-xs);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .matrix-cell:hover {
+      background: var(--surface-container);
+    }
+    .matrix-cell--selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .matrix-cell--selected:hover {
+      background: var(--tertiary);
+    }
+    .matrix-cell:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Interactive SVG panels */
+    .viz-panel {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    .viz-panel-title {
+      font-weight: 700;
+      font-size: var(--body-size);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .viz-caption {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .viz-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .viz-svg-wrap svg {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .preset-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: var(--surface-container-low);
+    }
+    .preset-btn--active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .preset-btn:focus-visible {
+      outline: var(--focus-ring);
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Split layout for visualizers */
+    .dual-pane {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: start;
+    }
+
+    /* Proof step rows */
+    .proof-row {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: var(--space-sm) var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      align-items: center;
+    }
+    .proof-row-label {
+      font-weight: 700;
+    }
+
+    /* Phase completion control */
+    .phase-signoff {
+      margin-top: var(--space-lg);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 5px solid var(--primary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .phase-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .phase-check-label input {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--positive);
+      cursor: pointer;
+    }
+
+    /* Sidebar progress tracker */
+    .progress-aside {
+      border-top: var(--top-index-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+
+    .aside-title {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .kpi-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .kpi-tile {
+      border-left: 4px solid var(--tertiary);
+      background: var(--background);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    .kpi-value {
+      font-weight: 800;
+      font-size: 1.375rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      display: block;
+    }
+
+    .kpi-caption {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .tracker-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .tracker-item {
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) 0;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+
+    .tracker-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.8125rem;
+    }
+    .tracker-badge--done {
+      background: var(--positive);
+    }
+
+    .tracker-meta {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Mobile compact progress bar (hidden on desktop) */
+    .mobile-progress-strip {
+      display: none;
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Score Card Sheet */
+    .score-card-sheet {
+      border: 2px solid var(--on-surface);
+      border-top: 6px solid var(--primary);
+      background: var(--background);
+      padding: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    .score-card-header {
+      border-bottom: 2px solid var(--on-surface);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .summary-list {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: var(--space-md);
+    }
+    .summary-list tr {
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .summary-list th {
+      text-align: left;
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-sm) var(--space-sm) 0;
+      width: 40%;
+    }
+    .summary-list td {
+      padding: var(--space-sm) 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* SVG token helpers */
+    .svg-bg { fill: var(--background); }
+    .svg-panel { fill: var(--surface-container-low); stroke: var(--outline-variant); stroke-width: 1.5; }
+    .svg-block-1 { fill: var(--primary-container); stroke: var(--data-1); stroke-width: 2; }
+    .svg-block-2 { fill: var(--surface-container-low); stroke: var(--data-2); stroke-width: 2; }
+    .svg-block-3 { fill: var(--positive-container); stroke: var(--data-3); stroke-width: 2; }
+    .svg-block-4 { fill: var(--surface-container); stroke: var(--data-4); stroke-width: 2; }
+    .svg-block-5 { fill: var(--primary-container); stroke: var(--primary); stroke-width: 2; }
+    .svg-node { fill: var(--background); stroke: var(--on-surface); stroke-width: 2; }
+    .svg-node-highlight { fill: var(--primary-container); stroke: var(--primary); stroke-width: 2.5; }
+    .svg-node-error { fill: var(--error-container); stroke: var(--error); stroke-width: 2.5; }
+    .svg-edge { stroke: var(--data-1); stroke-width: 2.2; fill: none; }
+    .svg-edge-loop { stroke: var(--tertiary); stroke-width: 2; fill: none; }
+    .svg-text { fill: var(--on-surface); font-family: var(--font-label); font-size: 13px; font-weight: 700; }
+    .svg-subtext { fill: var(--on-surface-variant); font-family: var(--font-label); font-size: 11px; font-weight: 600; }
+    .svg-error-text { fill: var(--error); font-family: var(--font-label); font-size: 12px; font-weight: 700; }
+    .svg-ok-text { fill: var(--positive); font-family: var(--font-label); font-size: 12px; font-weight: 700; }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+      aside.progress-aside {
+        display: none;
+      }
+      .mobile-progress-strip {
+        display: block;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      .module-header {
+        padding: var(--space-md) var(--space-md) 0 var(--space-md);
+      }
+      aside {
+        display: none;
+      }
+      .proof-row {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print / Save PDF styling: isolate only the Completion Score Card */
+    @media print {
+      body {
+        background: var(--background);
+        color: var(--on-surface);
+        font-size: 11pt;
+      }
+      .module-header,
+      aside.progress-aside,
+      .mobile-progress-strip,
+      #learning-outcomes-block,
+      #phase-1,
+      #phase-2,
+      #phase-3,
+      #phase-4-form-area,
+      .no-print {
+        display: none !important;
+      }
+      .page-grid {
+        display: block;
+        padding: 0;
+        margin: 0;
+        max-width: 100%;
+      }
+      .main-column {
+        max-width: 100%;
+      }
+      #phase-4 {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .score-card-sheet {
+        margin-top: 0;
+        border: 2px solid var(--on-surface);
+        border-top: 6px solid var(--primary);
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="module-header">
+    <div class="index-header">
+      <span>MAT210 Discrete Mathematics · Section 5.3 (pp. 115–119)</span>
+      <span>Self-Paced Module · 1–1.5 Hours · UFUTURE Companion</span>
+    </div>
+    <div class="title-block">
+      <h1>Partitions and Equivalence Classes</h1>
+      <p class="lede">
+        A guided, interactive study module on dividing sets into non-overlapping blocks, computing equivalence classes, and converting between equivalence relations and partitions.
+      </p>
+      <div class="meta-strip">
+        <span class="status-tag">4 Sequential Phases</span>
+        <span class="status-tag status-tag--neutral" id="header-progress-tag">0 / 4 Phases Done</span>
+        <span class="status-tag status-tag--neutral" id="header-checks-tag">0 / 9 Self-Checks</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-grid">
+    <main class="main-column">
+      <!-- Mobile Progress Strip -->
+      <div class="mobile-progress-strip" aria-label="Module progress summary">
+        <strong>Progress:</strong>
+        <span id="mobile-phase-count">0 of 4 phases completed</span> ·
+        <span id="mobile-check-count">0 of 9 self-checks solved</span> ·
+        Jump to:
+        <a href="#phase-1">1</a> ·
+        <a href="#phase-2">2</a> ·
+        <a href="#phase-3">3</a> ·
+        <a href="#phase-4">4 (Quiz &amp; Score Card)</a>
+      </div>
+
+      <!-- Learning Outcomes -->
+      <section id="learning-outcomes-block" aria-labelledby="lo-heading">
+        <div class="inset">
+          <span class="inset-label">Learning Outcomes · Section 5.3</span>
+          <h2 id="lo-heading" style="margin-bottom: var(--space-sm);">What You Will Be Able to Do</h2>
+          <ol style="margin-bottom: 0;">
+            <li><strong>LO1 — Verify Partitions:</strong> Determine whether a collection of subsets forms a valid partition of a set $A$ by checking union coverage and pairwise disjointness (Definition 5.9).</li>
+            <li><strong>LO2 — Determine Equivalence Classes:</strong> Compute the equivalence class $[a]$ for elements $a \in A$ and identify the set of all distinct equivalence classes $[A_R]$ (Definition 5.10).</li>
+            <li><strong>LO3 — Bridge Relations and Partitions:</strong> Construct an equivalence relation $R$ from a given partition $\mathcal{P}$, and conversely derive the partition $\mathcal{P}$ from an equivalence relation $R$ (Theorem &amp; Examples 5.19–5.20).</li>
+          </ol>
+        </div>
+        <p style="color: var(--on-surface-variant); font-size: 0.9375rem;">
+          Source material: <em>MAT210 Discrete Mathematics, Chapter 5: Relations and Functions, Section 5.3 (pp. 115–119)</em>. Work through Phases 1 to 4 in order, check off each phase as you finish, and save your PDF Completion Score Card in Phase 4 to upload to UFUTURE.
+        </p>
+      </section>
+
+      <!-- =========================================================
+           PHASE 1: PARTITIONS (DEF 5.9, EX 5.17, EX 5.18)
+           ========================================================= -->
+      <section id="phase-1" class="phase-section" aria-labelledby="p1-title">
+        <div class="phase-heading-row">
+          <span class="step-badge" id="badge-phase-1">1</span>
+          <div>
+            <span class="phase-time">Phase 1 of 4 · Estimated time: 20 minutes · Targets LO1</span>
+            <h2 id="p1-title" style="margin-bottom: 0;">Verifying Set Partitions</h2>
+          </div>
+        </div>
+
+        <p>
+          In Section 5.2, you studied <strong>equivalence relations</strong>—relations on a set $A$ that are reflexive, symmetric, and transitive. Section 5.3 reveals what an equivalence relation actually <em>does</em> to a set: it cleanly slices $A$ into non-overlapping groups called a <strong>partition</strong>.
+        </p>
+
+        <div class="inset">
+          <span class="inset-label">Definition 5.9 · Partition of a Set</span>
+          <p style="margin-bottom: var(--space-sm);">
+            A <strong>partition</strong> $\mathcal{P}$ on a set $A$ is a collection of non-empty subsets of $A$, $\mathcal{P} = \{A_1, A_2, \dots, A_n\}$, which satisfies two conditions:
+          </p>
+          <ol style="margin-bottom: var(--space-sm);">
+            <li><strong>Exhaustive Union:</strong> $A = A_1 \cup A_2 \cup \dots \cup A_n$ (every element of $A$ belongs to at least one subset, and no element outside $A$ is included).</li>
+            <li><strong>Pairwise Disjoint:</strong> $A_i \cap A_j = \emptyset$ for all $i \neq j$ (no two distinct subsets share any element).</li>
+          </ol>
+          <p style="margin-bottom: 0; color: var(--on-surface-variant);">
+            Elements of the set $\mathcal{P}$ (the subsets $A_i$) are called <strong>cells</strong> or <strong>blocks</strong> of the partition.
+          </p>
+        </div>
+
+        <h3>Worked Anchor: Example 5.17a</h3>
+        <p>
+          Let $A = \{x \in \mathbb{Z} \mid 1 \le x \le 10\} = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\}$. Consider the subsets $A_1 = \{2, 3, 5, 7\}$ and $A_2 = \{1, 4, 6, 8, 9, 10\}$.
+        </p>
+        <ul>
+          <li><strong>Check 1 (Union):</strong> $A_1 \cup A_2 = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\} = A$. Every element of $A$ is accounted for, with no foreign elements.</li>
+          <li><strong>Check 2 (Disjointness):</strong> $A_1 \cap A_2 = \emptyset$. No number appears in both $A_1$ and $A_2$.</li>
+        </ul>
+        <p>
+          Therefore, $\{A_1, A_2\}$ forms a valid <strong>partition</strong> of $A$.
+        </p>
+
+        <!-- Interactive Partition Diagnostic Visualizer -->
+        <div class="viz-panel">
+          <p class="viz-panel-title">Interactive Partition Diagnostic Visualizer</p>
+          <p class="viz-caption">
+            Select a textbook example below to inspect how each subset covers the universe $A$. Missing elements, overlapping elements, and foreign elements ($\notin A$) are flagged immediately.
+          </p>
+          <div class="preset-row" role="group" aria-label="Partition visualizer examples">
+            <button type="button" class="preset-btn preset-btn--active" id="pviz-btn-517a" onclick="setPartitionViz('517a')">Ex 5.17a</button>
+            <button type="button" class="preset-btn" id="pviz-btn-517b" onclick="setPartitionViz('517b')">Ex 5.17b</button>
+            <button type="button" class="preset-btn" id="pviz-btn-517c" onclick="setPartitionViz('517c')">Ex 5.17c</button>
+            <button type="button" class="preset-btn" id="pviz-btn-518a" onclick="setPartitionViz('518a')">Ex 5.18a</button>
+            <button type="button" class="preset-btn" id="pviz-btn-518b" onclick="setPartitionViz('518b')">Ex 5.18b</button>
+            <button type="button" class="preset-btn" id="pviz-btn-518c" onclick="setPartitionViz('518c')">Ex 5.18c</button>
+          </div>
+          <div class="viz-svg-wrap" id="partition-viz-container"></div>
+          <div id="partition-viz-summary" class="inset--plain" style="margin-bottom: 0;"></div>
+        </div>
+
+        <!-- Self-Check 1.1: Example 5.17b -->
+        <div class="self-check" id="sc-1-1">
+          <div class="self-check-header">
+            <h3 style="margin: 0;">Self-Check 1.1 · Example 5.17b</h3>
+            <span class="status-tag status-tag--neutral" id="sc-1-1-badge">Not Checked</span>
+          </div>
+          <p>
+            For the same set $A = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10\}$, test the subsets $A_4 = \{1, 2, 3\}$, $A_5 = \{4, 6, 7, 8\}$, and $A_6 = \{5, 8, 10\}$. Do $\{A_4, A_5, A_6\}$ form a partition of $A$? Select the exact verdict.
+          </p>
+          <div class="choice-list" role="radiogroup" aria-label="Example 5.17b partition verdict">
+            <label class="choice-item">
+              <input type="radio" name="q_sc11" value="a">
+              <span>Yes, because $A_4 \cup A_5 \cup A_6 = A$ and the sets are pairwise disjoint.</span>
+            </label>
+            <label class="choice-item">
+              <input type="radio" name="q_sc11" value="b">
+              <span>No, because $A_5 \cap A_6 = \{8\} \neq \emptyset$ (only disjointness fails).</span>
+            </label>
+            <label class="choice-item">
+              <input type="radio" name="q_sc11" value="c">
+              <span>No, because BOTH conditions fail: $A_5 \cap A_6 = \{8\} \neq \emptyset$, and $9 \in A$ is missing so $A_4 \cup A_5 \cup A_6 \neq A$.</span>
+            </label>
+          </div>
+          <div class="action-row">
+            <button type="button" class="button button--secondary" onclick="checkSC11()">Check Answer</button>
+          </div>
+          <div id="sc-1-1-feedback" aria-live="polite"></div>
+          <details class="hint-box">
+            <summary>Expand hint for Example 5.17b</summary>
+            <div class="hint-content">
+              List all elements present in $A_4 \cup A_5 \cup A_6$ and compare with $\{1,2,3,4,5,6,7,8,9,10\}$. Also check if any number appears in both $A_5$ and $A_6$.
+            </div>
+          </details>
+        </div>
+
+        <!-- Self-Check 1.2: Example 5.17c -->
+        <div class="self-check" id="sc-1-2">
+          <div class="self-check-header">
+            <h3 style="margin: 0;">Self-Check 1.2 · Example 5.17c</h3>
+            <span class="status-tag status-tag--neutral" id="sc-1-2-badge">Not Checked</span>
+          </div>
+          <p>
+            Again on $A = \{1, 2, \dots, 10\}$, define $A_j = \{j, j + 5\}$ where $1 \le j \le 5$. First identify $A_1, A_2, \dots, A_5$, then determine whether $\{A_1, A_2, A_3, A_4, A_5\}$ forms a partition of $A$.
+          </p>
+          <div class="choice-list" role="radiogroup" aria-label="Example 5.17c partition verdict">
+            <label class="choice-item">
+              <input type="radio" name="q_sc12" value="a">
+              <span>Yes — the blocks are $\{1,6\}, \{2,7\}, \{3,8\}, \{4,9\}, \{5,10\}$, whose union is $A$ and whose intersections are all empty.</span>
+            </label>
+            <label class="choice-item">
+              <input type="radio" name="q_sc12" value="b">
+              <span>No — because $A_5 = \{5, 10\}$ overlaps with $A_1 = \{1, 6\}$ at $5$.</span>
+            </label>
+            <label class="choice-item">
+              <input type="radio" name="q_sc12" value="c">
+              <span>No — because $j$ only goes up to $5$, so elements $6$ through $10$ are missing from the union.</span>
+            </label>
+          </div>
+          <div class="action-row">
+            <button type="button" class="button button--secondary" onclick="checkSC12()">Check Answer</button>
+          </div>
+          <div id="sc-1-2-feedback" aria-live="polite"></div>
+          <details class="hint-box">
+            <summary>Expand hint for Example 5.17c</summary>
+            <div class="hint-content">
+              Substitute each $j \in \{1, 2, 3, 4, 5\}$ into $A_j = \{j, j+5\}$: for instance, $j=1$ gives $A_1 = \{1, 6\}$, and $j=2$ gives $A_2 = \{2, 7\}$. Continue up to $j=5$.
+            </div>
+          </details>
+        </div>
+
+        <!-- Self-Check 1.3: Example 5.18a & 5.18b -->
+        <div class="self-check" id="sc-1-3">
+          <div class="self-check-header">
+            <h3 style="margin: 0;">Self-Check 1.3 · Example 5.18 (a &amp; b)</h3>
+            <span class="status-tag status-tag--neutral" id="sc-1-3-badge">Not Checked</span>
+          </div>
+          <p>
+            Let $A = \{2, 4, 6, 8, 10, 14, 16\}$ (read carefully—notice which even number is <strong>not</strong> in $A$). Given:
+          </p>
+          <p style="font-weight: 600;">
+            $A_1 = \{2, 4, 6, 8, 10\}$, $A_2 = \{8, 12, 14, 16\}$, $A_3 = \{4, 6, 12\}$, $A_4 = \{2, 8, 10\}$, $A_5 = \{14, 16\}$.
+          </p>
+          <div class="field-group">
+            <label class="field-label" for="sc13-a">Part (a): Is $\{A_1, A_2\}$ a partition of $A$?</label>
+            <select id="sc13-a" class="select-input">
+              <option value="">-- Choose your answer --</option>
+              <option value="yes">Yes, it is a partition of A</option>
+              <option value="no_both">No — A1 and A2 share 8, and 12 is not in A</option>
+              <option value="no_union">No — only because elements are missing</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sc13-b">Part (b): Is $\{A_1, A_5\}$ a partition of $A$?</label>
+            <select id="sc13-b" class="select-input">
+              <option value="">-- Choose your answer --</option>
+              <option value="yes">Yes — A1 U A5 = A and A1 intersect A5 = empty set</option>
+              <option value="no_missing">No — 12 is missing from A1 U A5</option>
+              <option value="no_overlap">No — A1 and A5 overlap</option>
+            </select>
+          </div>
+          <p style="color: var(--on-surface-variant); font-size: 0.9375rem;">
+            Note: Part (c) asks about $\{A_3, A_4, A_5\}$. Test it in the Visualizer above and keep your finding in mind—you will be assessed on Example 5.18c in the Phase 4 Checkpoint Quiz.
+          </p>
+          <div class="action-row">
+            <button type="button" class="button button--secondary" onclick="checkSC13()">Check Parts (a) &amp; (b)</button>
+          </div>
+          <div id="sc-1-3-feedback" aria-live="polite"></div>
+          <details class="hint-box">
+            <summary>Expand hint for Example 5.18</summary>
+            <div class="hint-content">
+              Compare every subset against $A = \{2, 4, 6, 8, 10, 14, 16\}$. Notice $12 \notin A$! Whenever a subset introduces an element not in $A$, its union cannot equal $A$.
+            </div>
+          </details>
+        </div>
+
+        <div class="phase-signoff">
+          <label class="phase-check-label">
+            <input type="checkbox" id="check-phase-1" onchange="togglePhaseComplete(1, this.checked)">
+            <span>Mark Phase 1 Complete (LO1: Verifying Partitions)</span>
+          </label>
+          <a href="#phase-2" class="button button--secondary button--small">Continue to Phase 2</a>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PHASE 2: EQUIVALENCE CLASSES & THEOREM (DEF 5.10, EX 5.19-5.20)
+           ========================================================= -->
+      <section id="phase-2" class="phase-section" aria-labelledby="p2-title">
+        <div class="phase-heading-row">
+          <span class="step-badge" id="badge-phase-2">2</span>
+          <div>
+            <span class="phase-time">Phase 2 of 4 · Estimated time: 20 minutes · Targets LO2 &amp; LO3</span>
+            <h2 id="p2-title" style="margin-bottom: 0;">Equivalence Classes &amp; The Two-Way Theorem</h2>
+          </div>
+        </div>
+
+        <p>
+          Once you have an equivalence relation $R$ on a set $A$, every element $a \in A$ gathers all elements related to it into a single bundle called its <strong>equivalence class</strong>.
+        </p>
+
+        <div class="inset">
+          <span class="inset-label">Definition 5.10 · Equivalence Classes &amp; Quotient Set</span>
+          <p style="margin-bottom: var(--space-sm);">
+            Let a relation $R$ on a set $A$ be an equivalence relation. If $a \in A$, then $[a]$ is called the <strong>equivalence class containing $a$</strong>:
+          </p>
+          <p style="margin-bottom: var(--space-sm);">
+            $$[a] = \{s \in A \mid (a, s) \in R\}$$
+          </p>
+          <p style="margin-bottom: 0;">
+            The notation $[A_R]$ denotes the set of all distinct equivalence classes of $A$ for the equivalence relation $R$.
+          </p>
+        </div>
+
+        <div class="inset--plain">
+          <span class="inset-label">Theorem · Equivalence Relations Induce Partitions (and Vice Versa)</span>
+          <p style="margin-bottom: var(--space-sm);">
+            If $R$ is an equivalence relation on $A$, then a partition $\mathcal{P}$ of $A$ is obtained directly as:
+          </p>
+          <p style="margin-bottom: var(--space-sm);">
+            $$\mathcal{P} = \{[a] \mid a \in A\} = [A_R]$$
+          </p>
+          <p style="margin-bottom: 0;">
+            Conversely, given any partition $\mathcal{P} = \{B_1, \dots, B_k\}$ of $A$, the corresponding equivalence relation $R$ contains $(x, y)$ if and only if $x$ and $y$ belong to the same block $B_i$:
+            $$R = (B_1 \times B_1) \cup (B_2 \times B_2) \cup \dots \cup (B_k \times B_k).$$
+          </p>
+        </div>
+
+        <h3>Worked Walkthrough: Examples 5.19 &amp; 5.20</h3>
+        <p>
+          Consider $A = \{3, 6, 10\}$ and the partition $\mathcal{P} = \{\{3, 6\}, \{10\}\}$.
+        </p>
+        <ul>
+          <li>
+            <strong>From $\mathcal{P}$ to $R$:</strong> Take the Cartesian product of each block with itself.
+            Block $\{3, 6\}$ produces $\{3,6\} \times \{3,6\} = \{(3,3), (3,6), (6,3), (6,6)\}$.
+            Block $\{10\}$ produces $\{10\} \times \{10\} = \{(10,10)\}$.
+            Combining them gives $R = \{(3,3), (3,6), (6,3), (6,6), (10,10)\}$.
+          </li>
+          <li>
+            <strong>Listing all equivalence classes $[a]$:</strong>
+            $[3] = \{3, 6\}$, $[6] = \{3, 6\}$, and $[10] = \{10\}$.
+          </li>
+          <li>
+            <strong>Distinct classes (Example 5.20):</strong> Notice $[3] = [6] = \{3, 6\}$ represent the <em>same</em> set, while $[10] = \{10\}$ is distinct. Thus there are <strong>two</strong> distinct equivalence classes, and
+            $$[A_R] = \{[3], [10]\} = \mathcal{P} = \{\{3, 6\}, \{10\}\}.$$
+          </li>
+        </ul>
+
+        <!-- Interactive Equivalence Class Explorer -->
+        <div class="viz-panel">
+          <p class="viz-panel-title">Interactive Equivalence Class &amp; Digraph Explorer (Example 5.19)</p>
+          <p class="viz-caption">
+            Click an element $a \in \{3, 6, 10\}$ below to highlight its equivalence class $[a]$ inside both the partition blocks and the directed graph of $R$.
+          </p>
+          <div class="preset-row" role="group" aria-label="Select element for equivalence class">
+            <button type="button" class="preset-btn preset-btn--active" id="ec-btn-3" onclick="selectEquivElem(3)">Inspect [3]</button>
+            <button type="button" class="preset-btn" id="ec-btn-6" onclick="selectEquivElem(6)">Inspect [6]</button>
+            <button type="button" class="preset-btn" id="ec-btn-10" onclick="selectEquivElem(10)">Inspect [10]</button>
+          </div>
+          <div class="viz-svg-wrap" id="ec-viz-container"></div>
+          <div id="ec-viz-readout" class="inset--plain" style="margin-bottom: 0;"></div>
+        </div>
+
+        <!-- Self-Check 2.1: Construct R for Example 5.19 -->
+        <div class="self-check" id="sc-2-1">
+          <div class="self-check-header">
+            <h3 style="margin: 0;">Self-Check 2.1 · Constructing $R$ from $\mathcal{P}$ (Example 5.19)</h3>
+            <span class="status-tag status-tag--neutral" id="sc-2-1-badge">Not Checked</span>
+          </div>
+          <p>
+            Click the cells in the $A \times A$ relation matrix below to select every ordered pair $(x, y) \in R$ induced by $\mathcal{P} = \{\{3, 6\}, \{10\}\}$ on $A = \{3, 6, 10\}$.
+          </p>
+          <div id="matrix-519" class="matrix-grid" style="grid-template-columns: 48px repeat(3, 64px);" role="group" aria-label="Relation matrix for A={3,6,10}"></div>
+          <p id="matrix-519-preview" style="font-size: 0.9375rem; color: var(--on-surface-variant);">Selected pairs: $\emptyset$</p>
+          <div class="action-row">
+            <button type="button" class="button button--secondary" onclick="checkSC21()">Verify Relation $R$</button>
+            <button type="button" class="button button--secondary button--small" onclick="clearMatrix('519')">Clear Matrix</button>
+          </div>
+          <div id="sc-2-1-feedback" aria-live="polite"></div>
+          <details class="hint-box">
+            <summary>Expand hint for constructing $R$</summary>
+            <div class="hint-content">
+              Every block must be fully self-connected: for $\{3,6\}$, include all 4 pairs $(3,3), (3,6), (6,3), (6,6)$. For $\{10\}$, include $(10,10)$. Do not connect elements from different blocks.
+            </div>
+          </details>
+        </div>
+
+        <!-- Self-Check 2.2: Equivalence Classes & Quotient Set -->
+        <div class="self-check" id="sc-2-2">
+          <div class="self-check-header">
+            <h3 style="margin: 0;">Self-Check 2.2 · Equivalence Classes &amp; $[A_R]$ (Example 5.20)</h3>
+            <span class="status-tag status-tag--neutral" id="sc-2-2-badge">Not Checked</span>
+          </div>
+          <p>
+            Suppose a relation $S$ on $B = \{1, 2, 3, 4\}$ induces the equivalence classes $[1] = [4] = \{1, 4\}$ and $[2] = [3] = \{2, 3\}$. Answer both questions below to verify your mastery of Definition 5.10 and the Theorem.
+          </p>
+          <div class="field-group">
+            <label class="field-label" for="sc22-count">How many distinct equivalence classes are in $[B_S]$?</label>
+            <select id="sc22-count" class="select-input">
+              <option value="">-- Select count --</option>
+              <option value="1">1 distinct class</option>
+              <option value="2">2 distinct classes</option>
+              <option value="4">4 distinct classes</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sc22-pairs">How many ordered pairs are in the equivalence relation $S$?</label>
+            <select id="sc22-pairs" class="select-input">
+              <option value="">-- Select pair count --</option>
+              <option value="4">4 pairs</option>
+              <option value="6">6 pairs</option>
+              <option value="8">8 pairs (4 from {1,4}x{1,4} + 4 from {2,3}x{2,3})</option>
+              <option value="16">16 pairs</option>
+            </select>
+          </div>
+          <div class="action-row">
+            <button type="button" class="button button--secondary" onclick="checkSC22()">Check Answer</button>
+          </div>
+          <div id="sc-2-2-feedback" aria-live="polite"></div>
+          <details class="hint-box">
+            <summary>Expand hint for counting classes and ordered pairs</summary>
+            <div class="hint-content">
+              Because $[1] = [4]$ are identical sets, they count as <strong>one</strong> distinct equivalence class. Each block of size $m$ contributes $m^2$ ordered pairs to the equivalence relation.
+            </div>
+          </details>
+        </div>
+
+        <div class="phase-signoff">
+          <label class="phase-check-label">
+            <input type="checkbox" id="check-phase-2" onchange="togglePhaseComplete(2, this.checked)">
+            <span>Mark Phase 2 Complete (LO2 &amp; LO3: Equivalence Classes &amp; Theorem)</span>
+          </label>
+          <a href="#phase-3" class="button button--secondary button--small">Continue to Phase 3</a>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PHASE 3: EXERCISE 5.3 (QUESTIONS 1–3)
+           ========================================================= -->
+      <section id="phase-3" class="phase-section" aria-labelledby="p3-title">
+        <div class="phase-heading-row">
+          <span class="step-badge" id="badge-phase-3">3</span>
+          <div>
+            <span class="phase-time">Phase 3 of 4 · Estimated time: 25 minutes · Guided Textbook Practice</span>
+            <h2 id="p3-title" style="margin-bottom: 0;">Exercise 5.3 — Questions 1 to 3</h2>
+          </div>
+        </div>
+
+        <p>
+          Apply Definition 5.9, Definition 5.10, and the Partition Theorem to all three textbook questions from Exercise 5.3 (page 119). Use the expandable hints if you get stuck.
+        </p>
+
+        <!-- Exercise 5.3 Q1 -->
+        <div class="self-check" id="sc-3-1">
+          <div class="self-check-header">
+            <h3 style="margin: 0;">Self-Check 3.1 · Exercise 5.3, Question 1</h3>
+            <span class="status-tag status-tag--neutral" id="sc-3-1-badge">Not Checked</span>
+          </div>
+          <p>
+            If $A = \{a, b, c, d, e, f\}$ and given sets $A_1 = \{a, c, d\}$, $A_2 = \{b, e\}$, and $A_3 = \{d, f\}$, determine whether $\{A_1, A_2, A_3\}$ is a partition of $A$ and select the correct justification.
+          </p>
+          <div class="choice-list" role="radiogroup" aria-label="Exercise 5.3 Question 1">
+            <label class="choice-item">
+              <input type="radio" name="q_sc31" value="a">
+              <span>Yes, because $A_1 \cup A_2 \cup A_3 = \{a,b,c,d,e,f\} = A$.</span>
+            </label>
+            <label class="choice-item">
+              <input type="radio" name="q_sc31" value="b">
+              <span>No, because although $A_1 \cup A_2 \cup A_3 = A$, the subsets are not pairwise disjoint since $A_1 \cap A_3 = \{d\} \neq \emptyset$.</span>
+            </label>
+            <label class="choice-item">
+              <input type="radio" name="q_sc31" value="c">
+              <span>No, because $e \in A$ is missing from all three subsets.</span>
+            </label>
+          </div>
+          <div class="action-row">
+            <button type="button" class="button button--secondary" onclick="checkSC31()">Check Question 1</button>
+          </div>
+          <div id="sc-3-1-feedback" aria-live="polite"></div>
+          <details class="hint-box">
+            <summary>Expand hint for Exercise 5.3 Q1</summary>
+            <div class="hint-content">
+              Both conditions of Definition 5.9 must hold. Check $A_1 \cup A_2 \cup A_3$ first, then test all three pairwise intersections: $A_1 \cap A_2$, $A_2 \cap A_3$, and $A_1 \cap A_3$.
+            </div>
+          </details>
+        </div>
+
+        <!-- Exercise 5.3 Q2 -->
+        <div class="self-check" id="sc-3-2">
+          <div class="self-check-header">
+            <h3 style="margin: 0;">Self-Check 3.2 · Exercise 5.3, Question 2</h3>
+            <span class="status-tag status-tag--neutral" id="sc-3-2-badge">Not Checked</span>
+          </div>
+          <p>
+            Determine the elements of the equivalence relation $R$ on $A = \{2, 3, 7\}$ corresponding to the partition $\mathcal{P} = \{\{2, 7\}, \{3\}\}$. Toggle the ordered pairs in the matrix below; the directed graph updates live alongside your selection.
+          </p>
+          <div class="dual-pane">
+            <div>
+              <div id="matrix-ex53q2" class="matrix-grid" style="grid-template-columns: 48px repeat(3, 64px);" role="group" aria-label="Relation matrix for Exercise 5.3 Q2"></div>
+              <p id="matrix-ex53q2-preview" style="font-size: 0.9375rem; color: var(--on-surface-variant);">Selected pairs: $\emptyset$</p>
+              <div class="action-row">
+                <button type="button" class="button button--secondary" onclick="checkSC32()">Check Question 2</button>
+                <button type="button" class="button button--secondary button--small" onclick="clearMatrix('ex53q2')">Clear Matrix</button>
+              </div>
+            </div>
+            <div class="viz-panel" style="margin: 0;">
+              <p class="viz-panel-title">Live Digraph of Your Selected Relation $R$</p>
+              <div class="viz-svg-wrap" id="ex53q2-graph-wrap"></div>
+            </div>
+          </div>
+          <div id="sc-3-2-feedback" aria-live="polite"></div>
+          <details class="hint-box">
+            <summary>Expand hint for Exercise 5.3 Q2</summary>
+            <div class="hint-content">
+              Compute $(\{2, 7\} \times \{2, 7\}) \cup (\{3\} \times \{3\})$. Remember that every element must at least be related to itself (diagonal pairs $(2,2), (3,3), (7,7)$), and elements in the same block must connect in both directions.
+            </div>
+          </details>
+        </div>
+
+        <!-- Exercise 5.3 Q3 -->
+        <div class="self-check" id="sc-3-3">
+          <div class="self-check-header">
+            <h3 style="margin: 0;">Self-Check 3.3 · Exercise 5.3, Question 3 (Parts a &amp; b)</h3>
+            <span class="status-tag status-tag--neutral" id="sc-3-3-badge">Not Checked</span>
+          </div>
+          <p>
+            Given the relation $R$ on the set $A = \{2, 3, 5, 7\}$ defined by $x R y$ if and only if $3$ divides $(x - y)$:
+          </p>
+
+          <h4>Step 1: Find all ordered pairs $(x, y) \in R$</h4>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+            Click every cell $(x, y)$ in the $4 \times 4$ grid where $x - y$ is divisible by $3$ (remember $3 \mid 0$ because $0 = 3 \times 0$).
+          </p>
+          <div id="matrix-ex53q3" class="matrix-grid" style="grid-template-columns: 48px repeat(4, 60px);" role="group" aria-label="Relation matrix for Exercise 5.3 Q3"></div>
+          <p id="matrix-ex53q3-preview" style="font-size: 0.9375rem; color: var(--on-surface-variant);">Selected pairs: $\emptyset$</p>
+
+          <h4>Step 2: Complete the Equivalence Proof — Part (a)</h4>
+          <div class="proof-row">
+            <label class="proof-row-label" for="q3-refl">1. Reflexive</label>
+            <select id="q3-refl" class="select-input">
+              <option value="">-- Select justification --</option>
+              <option value="ok">For all x in A, x - x = 0 = 3(0), so 3 divides (x - x) and (x, x) is in R.</option>
+              <option value="bad">Because 3 divides x for every element x in A.</option>
+            </select>
+          </div>
+          <div class="proof-row">
+            <label class="proof-row-label" for="q3-sym">2. Symmetric</label>
+            <select id="q3-sym" class="select-input">
+              <option value="">-- Select justification --</option>
+              <option value="bad">If 3 divides (x - y), then x = y so (y, x) is in R.</option>
+              <option value="ok">If (x, y) is in R, x - y = 3k for integer k, so y - x = 3(-k); hence 3 divides (y - x) and (y, x) is in R.</option>
+            </select>
+          </div>
+          <div class="proof-row">
+            <label class="proof-row-label" for="q3-trans">3. Transitive</label>
+            <select id="q3-trans" class="select-input">
+              <option value="">-- Select justification --</option>
+              <option value="ok">If x - y = 3k and y - z = 3m, adding gives x - z = 3(k + m); hence 3 divides (x - z) and (x, z) is in R.</option>
+              <option value="bad">If 3 divides (x - y) and (y - z), multiplying gives (x - z) = 9km.</option>
+            </select>
+          </div>
+
+          <h4>Step 3: List all Equivalence Classes — Part (b)</h4>
+          <div class="field-group">
+            <label class="field-label" for="q3-classes">Which collection lists all distinct equivalence classes $[A_R]$ of $A$?</label>
+            <select id="q3-classes" class="select-input">
+              <option value="">-- Select distinct equivalence classes --</option>
+              <option value="c1">{ {2, 5}, {3}, {7} } — 3 distinct classes ([2] = [5] = {2,5}, [3] = {3}, [7] = {7})</option>
+              <option value="c2">{ {2, 3, 5}, {7} } — 2 distinct classes</option>
+              <option value="c3">{ {2}, {3}, {5}, {7} } — 4 singleton classes</option>
+            </select>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="button button--secondary" onclick="checkSC33()">Check Question 3 (All Parts)</button>
+            <button type="button" class="button button--secondary button--small" onclick="clearMatrix('ex53q3')">Clear Matrix</button>
+          </div>
+          <div id="sc-3-3-feedback" aria-live="polite"></div>
+          <details class="hint-box">
+            <summary>Expand hint for Exercise 5.3 Q3</summary>
+            <div class="hint-content">
+              Compute remainders modulo $3$: $2 \equiv 2$, $3 \equiv 0$, $5 \equiv 2$, $7 \equiv 1$. Two elements have a difference divisible by $3$ if and only if they have the same remainder modulo $3$! So $2$ and $5$ belong to the same class, while $3$ and $7$ stand alone.
+            </div>
+          </details>
+        </div>
+
+        <div class="phase-signoff">
+          <label class="phase-check-label">
+            <input type="checkbox" id="check-phase-3" onchange="togglePhaseComplete(3, this.checked)">
+            <span>Mark Phase 3 Complete (Exercise 5.3 Questions 1–3)</span>
+          </label>
+          <a href="#phase-4" class="button button--secondary button--small">Continue to Phase 4 Checkpoint</a>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           PHASE 4: CHECKPOINT QUIZ & PDF COMPLETION SCORE CARD
+           ========================================================= -->
+      <section id="phase-4" class="phase-section" aria-labelledby="p4-title">
+        <div class="phase-heading-row">
+          <span class="step-badge" id="badge-phase-4">4</span>
+          <div>
+            <span class="phase-time">Phase 4 of 4 · Estimated time: 10 minutes · UFUTURE Assessment Record</span>
+            <h2 id="p4-title" style="margin-bottom: 0;">UFUTURE Checkpoint Quiz &amp; PDF Score Card</h2>
+          </div>
+        </div>
+
+        <div id="phase-4-form-area">
+          <p>
+            Enter your Full Name and Student ID, complete the 3-question Checkpoint Quiz below for instant grading and feedback, and generate your PDF Completion Score Card to upload to UFUTURE.
+          </p>
+
+          <!-- Student Identification -->
+          <h3>1. Student Identification</h3>
+          <div class="field-group" id="fg-student-name">
+            <label class="field-label" for="student-name">Full Name</label>
+            <p class="field-hint">Enter your full name exactly as registered in UFUTURE.</p>
+            <input type="text" id="student-name" class="text-input" autocomplete="name" oninput="handleIdentityInput()">
+            <p class="field-error-msg" id="err-student-name" style="display: none;"></p>
+          </div>
+
+          <div class="field-group" id="fg-student-id">
+            <label class="field-label" for="student-id">Student ID</label>
+            <p class="field-hint">Enter your university student number (for example, 2026123456).</p>
+            <input type="text" id="student-id" class="text-input" oninput="handleIdentityInput()">
+            <p class="field-error-msg" id="err-student-id" style="display: none;"></p>
+          </div>
+
+          <!-- 3-Question Checkpoint Quiz -->
+          <h3>2. Checkpoint Quiz (3 Questions)</h3>
+
+          <!-- Checkpoint Q1: Example 5.18c -->
+          <div class="self-check" id="cp-q1-block">
+            <p style="font-weight: 700; margin-bottom: var(--space-xs);">
+              Question 1 (Example 5.18c — Partition Verification)
+            </p>
+            <p>
+              Let $A = \{2, 4, 6, 8, 10, 14, 16\}$, $A_3 = \{4, 6, 12\}$, $A_4 = \{2, 8, 10\}$, and $A_5 = \{14, 16\}$. Determine whether $\{A_3, A_4, A_5\}$ is a partition of $A$.
+            </p>
+            <div class="choice-list" role="radiogroup" aria-label="Checkpoint Question 1">
+              <label class="choice-item">
+                <input type="radio" name="cp_q1" value="a" onchange="saveQuizDraft()">
+                <span>Yes, because $A_3, A_4, A_5$ are pairwise disjoint and cover every element of $A$.</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q1" value="b" onchange="saveQuizDraft()">
+                <span>No, because although $A_3, A_4, A_5$ are pairwise disjoint, $A_3 \cup A_4 \cup A_5 \neq A$ since $12 \in A_3$ is not an element of $A$.</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q1" value="c" onchange="saveQuizDraft()">
+                <span>No, because $A_3$ and $A_4$ overlap at $4$.</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q1" value="d" onchange="saveQuizDraft()">
+                <span>No, because $14 \in A$ is missing from $A_3 \cup A_4 \cup A_5$.</span>
+              </label>
+            </div>
+            <div id="cp-q1-feedback" aria-live="polite"></div>
+          </div>
+
+          <!-- Checkpoint Q2: Exercise 5.3 Q2 -->
+          <div class="self-check" id="cp-q2-block">
+            <p style="font-weight: 700; margin-bottom: var(--space-xs);">
+              Question 2 (Exercise 5.3 Q2 — Constructing $R$ from a Partition)
+            </p>
+            <p>
+              Given $A = \{2, 3, 7\}$ and the partition $\mathcal{P} = \{\{2, 7\}, \{3\}\}$, which set of ordered pairs is the equivalence relation $R$ on $A$?
+            </p>
+            <div class="choice-list" role="radiogroup" aria-label="Checkpoint Question 2">
+              <label class="choice-item">
+                <input type="radio" name="cp_q2" value="a" onchange="saveQuizDraft()">
+                <span>$R = \{(2, 7), (7, 2), (3, 3)\}$</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q2" value="b" onchange="saveQuizDraft()">
+                <span>$R = \{(2, 2), (2, 7), (7, 7), (3, 3)\}$</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q2" value="c" onchange="saveQuizDraft()">
+                <span>$R = \{(2, 2), (2, 7), (7, 2), (7, 7), (3, 3)\}$</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q2" value="d" onchange="saveQuizDraft()">
+                <span>$R = \{(2, 2), (3, 3), (7, 7), (2, 3), (3, 2)\}$</span>
+              </label>
+            </div>
+            <div id="cp-q2-feedback" aria-live="polite"></div>
+          </div>
+
+          <!-- Checkpoint Q3: Example 5.19 -->
+          <div class="self-check" id="cp-q3-block">
+            <p style="font-weight: 700; margin-bottom: var(--space-xs);">
+              Question 3 (Example 5.19 — Equivalence Classes)
+            </p>
+            <p>
+              Given $A = \{3, 6, 10\}$ and the partition $\mathcal{P} = \{\{3, 6\}, \{10\}\}$, which statement correctly describes the equivalence classes and the quotient set $[A_R]$?
+            </p>
+            <div class="choice-list" role="radiogroup" aria-label="Checkpoint Question 3">
+              <label class="choice-item">
+                <input type="radio" name="cp_q3" value="a" onchange="saveQuizDraft()">
+                <span>$[3] = \{3\}$, $[6] = \{6\}$, $[10] = \{10\}$, giving 3 distinct classes: $[A_R] = \{[3], [6], [10]\}$.</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q3" value="b" onchange="saveQuizDraft()">
+                <span>$[3] = [6] = \{3, 6\}$ and $[10] = \{10\}$, giving 2 distinct equivalence classes: $[A_R] = \{[3], [10]\}$.</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q3" value="c" onchange="saveQuizDraft()">
+                <span>$[3] = \{3, 6, 10\}$ and $[10] = \{10\}$, giving $[A_R] = \{[3], [10]\}$.</span>
+              </label>
+              <label class="choice-item">
+                <input type="radio" name="cp_q3" value="d" onchange="saveQuizDraft()">
+                <span>$[3] = \{6\}$ and $[6] = \{3\}$, because equivalence classes exclude an element from its own class.</span>
+              </label>
+            </div>
+            <div id="cp-q3-feedback" aria-live="polite"></div>
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="button" id="btn-grade-quiz" onclick="gradeCheckpointQuiz()">Grade Checkpoint Quiz</button>
+          </div>
+          <div id="cp-summary-feedback" aria-live="polite" style="margin-top: var(--space-md);"></div>
+
+          <div class="phase-signoff">
+            <label class="phase-check-label">
+              <input type="checkbox" id="check-phase-4" onchange="togglePhaseComplete(4, this.checked)">
+              <span>Mark Phase 4 Complete (Checkpoint Quiz &amp; Score Card Ready)</span>
+            </label>
+          </div>
+
+          <h3>3. Generate &amp; Download / Print PDF Completion Score Card</h3>
+          <p>
+            When your name, student ID, and graded checkpoint quiz are ready, click below to stamp your completion timestamp, preview your Completion Score Card, and open the browser Print dialog (choose <strong>Save as PDF</strong>) so you can upload it directly to UFUTURE.
+          </p>
+          <div id="scorecard-error-box" aria-live="polite"></div>
+          <div class="action-row">
+            <button type="button" class="button" id="btn-generate-pdf" onclick="generateAndPrintScoreCard()">Generate &amp; Print / Save PDF Score Card</button>
+            <button type="button" class="button button--secondary" onclick="downloadTextReceipt()">Download Text Receipt (.txt)</button>
+          </div>
+        </div>
+
+        <!-- Printable Score Card Preview -->
+        <div id="score-card-sheet" class="score-card-sheet" aria-live="polite">
+          <div class="score-card-header">
+            <div>
+              <span class="status-tag">UFUTURE Completion Record</span>
+              <h3 style="margin: var(--space-xs) 0 0 0;">MAT210 Discrete Mathematics — Completion Score Card</h3>
+              <p style="margin: var(--space-xs) 0 0 0; color: var(--on-surface-variant); font-size: 0.9375rem;">
+                Chapter 5, Section 5.3: Partitions and Equivalence Classes (pp. 115–119)
+              </p>
+            </div>
+            <span class="status-tag status-tag--neutral" id="scard-status-badge">Pending Generation</span>
+          </div>
+
+          <table class="summary-list" aria-label="Student and score summary">
+            <tbody>
+              <tr>
+                <th scope="row">Full Name</th>
+                <td id="scard-name">Not entered yet</td>
+              </tr>
+              <tr>
+                <th scope="row">Student ID</th>
+                <td id="scard-id">Not entered yet</td>
+              </tr>
+              <tr>
+                <th scope="row">Completion Timestamp</th>
+                <td id="scard-timestamp">Not generated yet</td>
+              </tr>
+              <tr>
+                <th scope="row">Checkpoint Quiz Score</th>
+                <td id="scard-quiz-score">Not graded yet</td>
+              </tr>
+              <tr>
+                <th scope="row">Formative Self-Checks Solved</th>
+                <td id="scard-self-checks">0 / 9</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h4 style="margin-top: 0;">Checked-Off Module Phases</h4>
+          <table class="data-table" aria-label="Phase completion breakdown">
+            <thead>
+              <tr>
+                <th>Phase</th>
+                <th>Topic &amp; Learning Outcome</th>
+                <th class="num">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Phase 1</td>
+                <td>Verifying Set Partitions (Def. 5.9, Ex. 5.17–5.18)</td>
+                <td class="num" id="scard-p1">Pending</td>
+              </tr>
+              <tr>
+                <td>Phase 2</td>
+                <td>Equivalence Classes &amp; Theorem (Def. 5.10, Ex. 5.19–5.20)</td>
+                <td class="num" id="scard-p2">Pending</td>
+              </tr>
+              <tr>
+                <td>Phase 3</td>
+                <td>Guided Practice — Exercise 5.3 (Questions 1–3)</td>
+                <td class="num" id="scard-p3">Pending</td>
+              </tr>
+              <tr>
+                <td>Phase 4</td>
+                <td>UFUTURE Checkpoint Quiz &amp; Score Card</td>
+                <td class="num" id="scard-p4">Pending</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p id="scard-quiz-breakdown" style="font-size: 0.9375rem; color: var(--on-surface-variant); margin-bottom: 0;">
+            Checkpoint breakdown: Q1 (Ex. 5.18c): Pending · Q2 (Ex. 5.3 Q2): Pending · Q3 (Ex. 5.19): Pending.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Desktop Progress Tracker Aside -->
+    <aside class="progress-aside" aria-label="Module progress tracker">
+      <p class="aside-title">Module Progress Tracker</p>
+      <div class="kpi-pair">
+        <div class="kpi-tile">
+          <span class="kpi-value" id="aside-phases-val">0/4</span>
+          <span class="kpi-caption">Phases done</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-value" id="aside-checks-val">0/9</span>
+          <span class="kpi-caption">Self-checks</span>
+        </div>
+      </div>
+
+      <ul class="tracker-list">
+        <li class="tracker-item">
+          <span class="tracker-badge" id="aside-badge-1">1</span>
+          <div>
+            <a href="#phase-1"><strong>Verifying Partitions</strong></a>
+            <span class="tracker-meta">~20 min · Def. 5.9, Ex. 5.17–5.18</span>
+          </div>
+        </li>
+        <li class="tracker-item">
+          <span class="tracker-badge" id="aside-badge-2">2</span>
+          <div>
+            <a href="#phase-2"><strong>Equivalence Classes</strong></a>
+            <span class="tracker-meta">~20 min · Def. 5.10, Ex. 5.19–5.20</span>
+          </div>
+        </li>
+        <li class="tracker-item">
+          <span class="tracker-badge" id="aside-badge-3">3</span>
+          <div>
+            <a href="#phase-3"><strong>Exercise 5.3 (Q1–Q3)</strong></a>
+            <span class="tracker-meta">~25 min · Guided Practice</span>
+          </div>
+        </li>
+        <li class="tracker-item">
+          <span class="tracker-badge" id="aside-badge-4">4</span>
+          <div>
+            <a href="#phase-4"><strong>UFUTURE Checkpoint</strong></a>
+            <span class="tracker-meta">~10 min · Quiz &amp; PDF Card</span>
+          </div>
+        </li>
+      </ul>
+
+      <p class="aside-title" style="margin-top: var(--space-md);">Checkpoint Score</p>
+      <p id="aside-quiz-status" style="font-size: 0.9375rem; margin-bottom: var(--space-md);">Not graded yet</p>
+
+      <button type="button" class="button button--secondary button--small" id="btn-reset-progress" onclick="resetModuleProgress(this)">Reset All Progress</button>
+    </aside>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const TOTAL_SELF_CHECKS = 9;
+
+    const appState = {
+      phases: { 1: false, 2: false, 3: false, 4: false },
+      selfChecks: {
+        sc11: false,
+        sc12: false,
+        sc13: false,
+        sc21: false,
+        sc22: false,
+        sc31: false,
+        sc32: false,
+        sc33: false,
+        cpQuiz: false
+      },
+      matrices: {
+        '519': [],
+        'ex53q2': [],
+        'ex53q3': []
+      },
+      studentName: ``,
+      studentId: ``,
+      quizAnswers: { q1: ``, q2: ``, q3: `` },
+      quizGraded: false,
+      quizScore: null,
+      quizDetails: { q1: null, q2: null, q3: null },
+      completionTimestamp: ``
+    };
+
+    const MATRIX_CONFIGS = {
+      '519': { elements: [3, 6, 10], containerId: `matrix-519`, previewId: `matrix-519-preview` },
+      'ex53q2': { elements: [2, 3, 7], containerId: `matrix-ex53q2`, previewId: `matrix-ex53q2-preview` },
+      'ex53q3': { elements: [2, 3, 5, 7], containerId: `matrix-ex53q3`, previewId: `matrix-ex53q3-preview` }
+    };
+
+    const PARTITION_PRESETS = {
+      '517a': {
+        title: `Example 5.17a: A = {1..10}, Blocks A1 = {2,3,5,7}, A2 = {1,4,6,8,9,10}`,
+        universe: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        blocks: [
+          { name: `A1`, items: [2, 3, 5, 7] },
+          { name: `A2`, items: [1, 4, 6, 8, 9, 10] }
+        ]
+      },
+      '517b': {
+        title: `Example 5.17b: A = {1..10}, Blocks A4 = {1,2,3}, A5 = {4,6,7,8}, A6 = {5,8,10}`,
+        universe: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        blocks: [
+          { name: `A4`, items: [1, 2, 3] },
+          { name: `A5`, items: [4, 6, 7, 8] },
+          { name: `A6`, items: [5, 8, 10] }
+        ]
+      },
+      '517c': {
+        title: `Example 5.17c: A = {1..10}, Blocks Aj = {j, j+5} for 1 <= j <= 5`,
+        universe: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+        blocks: [
+          { name: `A1`, items: [1, 6] },
+          { name: `A2`, items: [2, 7] },
+          { name: `A3`, items: [3, 8] },
+          { name: `A4`, items: [4, 9] },
+          { name: `A5`, items: [5, 10] }
+        ]
+      },
+      '518a': {
+        title: `Example 5.18a: A = {2,4,6,8,10,14,16}, Collection {A1, A2}`,
+        universe: [2, 4, 6, 8, 10, 14, 16],
+        blocks: [
+          { name: `A1`, items: [2, 4, 6, 8, 10] },
+          { name: `A2`, items: [8, 12, 14, 16] }
+        ]
+      },
+      '518b': {
+        title: `Example 5.18b: A = {2,4,6,8,10,14,16}, Collection {A1, A5}`,
+        universe: [2, 4, 6, 8, 10, 14, 16],
+        blocks: [
+          { name: `A1`, items: [2, 4, 6, 8, 10] },
+          { name: `A5`, items: [14, 16] }
+        ]
+      },
+      '518c': {
+        title: `Example 5.18c: A = {2,4,6,8,10,14,16}, Collection {A3, A4, A5}`,
+        universe: [2, 4, 6, 8, 10, 14, 16],
+        blocks: [
+          { name: `A3`, items: [4, 6, 12] },
+          { name: `A4`, items: [2, 8, 10] },
+          { name: `A5`, items: [14, 16] }
+        ]
+      }
+    };
+
+    function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        window.notebookAppApi.setAppState(appState).catch(function() {});
+      }
+    }
+
+    function setBadgeStatus(badgeId, solved) {
+      const el = document.getElementById(badgeId);
+      if (!el) return;
+      el.className = solved ? `status-tag status-tag--positive` : `status-tag status-tag--neutral`;
+      el.textContent = solved ? `Solved` : `Not Checked`;
+    }
+
+    function showFeedback(containerId, passed, title, messageHtml) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const cls = passed ? `feedback-box feedback-box--pass` : `feedback-box feedback-box--fail`;
+      el.innerHTML = `<div class="${cls}"><span class="feedback-title">${title}</span><div>${messageHtml}</div></div>`;
+      renderMathSafe(el);
+    }
+
+    function renderMathSafe(rootEl) {
+      if (typeof window.renderMathInElement === 'function' && rootEl) {
+        try {
+          window.renderMathInElement(rootEl, {
+            delimiters: [
+              { left: `$$`, right: `$$`, display: true },
+              { left: `$`, right: `$`, display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      }
+    }
+
+    function updateProgressUI() {
+      let phasesDone = 0;
+      for (let p = 1; p <= 4; p++) {
+        const done = Boolean(appState.phases[p]);
+        if (done) phasesDone++;
+        const cb = document.getElementById(`check-phase-${p}`);
+        if (cb) cb.checked = done;
+        const badge = document.getElementById(`badge-phase-${p}`);
+        if (badge) {
+          badge.className = done ? `step-badge step-badge--done` : `step-badge`;
+        }
+        const aBadge = document.getElementById(`aside-badge-${p}`);
+        if (aBadge) {
+          aBadge.className = done ? `tracker-badge tracker-badge--done` : `tracker-badge`;
+        }
+        const scPhase = document.getElementById(`scard-p${p}`);
+        if (scPhase) {
+          scPhase.textContent = done ? `Completed` : `Pending`;
+        }
+      }
+
+      let checksDone = 0;
+      const keys = Object.keys(appState.selfChecks);
+      for (let i = 0; i < keys.length; i++) {
+        if (appState.selfChecks[keys[i]]) checksDone++;
+      }
+
+      const hProg = document.getElementById(`header-progress-tag`);
+      if (hProg) {
+        hProg.textContent = `${phasesDone} / 4 Phases Done`;
+        hProg.className = phasesDone === 4 ? `status-tag status-tag--positive` : `status-tag status-tag--neutral`;
+      }
+      const hChecks = document.getElementById(`header-checks-tag`);
+      if (hChecks) {
+        hChecks.textContent = `${checksDone} / ${TOTAL_SELF_CHECKS} Self-Checks`;
+        hChecks.className = checksDone === TOTAL_SELF_CHECKS ? `status-tag status-tag--positive` : `status-tag status-tag--neutral`;
+      }
+
+      const mPhase = document.getElementById(`mobile-phase-count`);
+      if (mPhase) mPhase.textContent = `${phasesDone} of 4 phases completed`;
+      const mCheck = document.getElementById(`mobile-check-count`);
+      if (mCheck) mCheck.textContent = `${checksDone} of ${TOTAL_SELF_CHECKS} self-checks solved`;
+
+      const aPhase = document.getElementById(`aside-phases-val`);
+      if (aPhase) aPhase.textContent = `${phasesDone}/4`;
+      const aCheck = document.getElementById(`aside-checks-val`);
+      if (aCheck) aCheck.textContent = `${checksDone}/${TOTAL_SELF_CHECKS}`;
+
+      const aQuiz = document.getElementById(`aside-quiz-status`);
+      if (aQuiz) {
+        aQuiz.textContent = appState.quizGraded
+          ? `${appState.quizScore} / 3 (${Math.round((appState.quizScore / 3) * 100)}%)`
+          : `Not graded yet`;
+      }
+
+      updateScoreCardView();
+    }
+
+    function togglePhaseComplete(phaseNum, isChecked) {
+      appState.phases[phaseNum] = Boolean(isChecked);
+      updateProgressUI();
+      persistState();
+    }
+
+    /* =======================================================
+       PHASE 1: PARTITION DIAGNOSTIC VISUALIZER
+       ======================================================= */
+    function setPartitionViz(presetKey) {
+      const preset = PARTITION_PRESETS[presetKey];
+      if (!preset) return;
+
+      const allKeys = Object.keys(PARTITION_PRESETS);
+      for (let i = 0; i < allKeys.length; i++) {
+        const btn = document.getElementById(`pviz-btn-${allKeys[i]}`);
+        if (btn) {
+          btn.className = allKeys[i] === presetKey ? `preset-btn preset-btn--active` : `preset-btn`;
+        }
+      }
+
+      const counts = {};
+      const blockOwners = {};
+      for (let i = 0; i < preset.universe.length; i++) {
+        const u = preset.universe[i];
+        counts[u] = 0;
+        blockOwners[u] = [];
+      }
+
+      const foreign = [];
+      for (let b = 0; b < preset.blocks.length; b++) {
+        const blk = preset.blocks[b];
+        for (let k = 0; k < blk.items.length; k++) {
+          const val = blk.items[k];
+          if (preset.universe.indexOf(val) === -1) {
+            foreign.push({ val: val, block: blk.name });
+          } else {
+            counts[val] = (counts[val] || 0) + 1;
+            blockOwners[val].push(blk.name);
+          }
+        }
+      }
+
+      const missing = [];
+      const overlaps = [];
+      for (let i = 0; i < preset.universe.length; i++) {
+        const u = preset.universe[i];
+        if (counts[u] === 0) missing.push(u);
+        if (counts[u] > 1) overlaps.push({ val: u, owners: blockOwners[u] });
+      }
+
+      // Render SVG
+      const width = 660;
+      const numBlocks = preset.blocks.length;
+      const boxW = Math.floor((width - 40 - (numBlocks - 1) * 12) / numBlocks);
+      const height = 225;
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${preset.title}">`;
+      svg += `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" class="svg-panel" />`;
+      svg += `<text x="16" y="24" class="svg-text">${preset.title}</text>`;
+
+      // Draw blocks row
+      for (let b = 0; b < numBlocks; b++) {
+        const blk = preset.blocks[b];
+        const bx = 20 + b * (boxW + 12);
+        const by = 40;
+        const bh = 95;
+        const clsIdx = (b % 5) + 1;
+        svg += `<rect x="${bx}" y="${by}" width="${boxW}" height="${bh}" class="svg-block-${clsIdx}" />`;
+        svg += `<text x="${bx + 10}" y="${by + 20}" class="svg-text">${blk.name}</text>`;
+        svg += `<text x="${bx + 10}" y="${by + 42}" class="svg-subtext">{ ${blk.items.join(`, `)} }</text>`;
+
+        // Status chips inside block
+        let chipX = bx + 10;
+        let chipY = by + 62;
+        for (let k = 0; k < blk.items.length; k++) {
+          const val = blk.items[k];
+          const isForeign = preset.universe.indexOf(val) === -1;
+          const isOverlap = !isForeign && counts[val] > 1;
+          let nodeCls = `svg-node`;
+          if (isForeign || isOverlap) nodeCls = `svg-node-error`;
+          if (chipX + 26 > bx + boxW - 6) {
+            chipX = bx + 10;
+            chipY += 24;
+          }
+          svg += `<rect x="${chipX}" y="${chipY}" width="24" height="20" class="${nodeCls}" />`;
+          svg += `<text x="${chipX + 12}" y="${chipY + 14}" text-anchor="middle" class="svg-subtext">${val}</text>`;
+          chipX += 28;
+        }
+      }
+
+      // Draw Universe audit bar at bottom
+      svg += `<text x="20" y="160" class="svg-text">Universe A Audit:</text>`;
+      const uLen = preset.universe.length;
+      const cellW = Math.min(48, Math.floor((width - 40) / uLen));
+      for (let i = 0; i < uLen; i++) {
+        const u = preset.universe[i];
+        const ux = 20 + i * cellW;
+        const uy = 170;
+        let cls = `svg-node-highlight`;
+        let tag = `1x`;
+        if (counts[u] === 0) {
+          cls = `svg-node-error`;
+          tag = `0x`;
+        } else if (counts[u] > 1) {
+          cls = `svg-node-error`;
+          tag = `${counts[u]}x`;
+        }
+        svg += `<rect x="${ux}" y="${uy}" width="${cellW - 4}" height="38" class="${cls}" />`;
+        svg += `<text x="${ux + (cellW - 4) / 2}" y="${uy + 16}" text-anchor="middle" class="svg-text">${u}</text>`;
+        svg += `<text x="${ux + (cellW - 4) / 2}" y="${uy + 32}" text-anchor="middle" class="svg-subtext">${tag}</text>`;
+      }
+
+      if (foreign.length > 0) {
+        const fText = foreign.map(function(f) { return `${f.val} in ${f.block}`; }).join(`, `);
+        svg += `<text x="20" y="220" class="svg-error-text">Foreign element(s) not in A: ${fText}</text>`;
+      } else if (missing.length === 0 && overlaps.length === 0) {
+        svg += `<text x="20" y="220" class="svg-ok-text">Every element of A appears exactly once. Valid Partition.</text>`;
+      }
+
+      svg += `</svg>`;
+
+      const vizWrap = document.getElementById(`partition-viz-container`);
+      if (vizWrap) vizWrap.innerHTML = svg;
+
+      const summaryEl = document.getElementById(`partition-viz-summary`);
+      if (summaryEl) {
+        const unionOk = missing.length === 0 && foreign.length === 0;
+        const disjointOk = overlaps.length === 0;
+        const unionText = unionOk
+          ? `Union equals $A$ (all elements covered, no foreign elements).`
+          : `Union $\\neq A$ (${missing.length > 0 ? `missing: ${missing.join(`, `)}` : ``}${missing.length > 0 && foreign.length > 0 ? `; ` : ``}${foreign.length > 0 ? `outside $A$: ${foreign.map(function(f) { return f.val; }).join(`, `)}` : ``}).`;
+        const disjointText = disjointOk
+          ? `Pairwise intersections are all $\\emptyset$.`
+          : `Overlap detected at: ${overlaps.map(function(o) { return `${o.val} (in ${o.owners.join(` &amp; `)})`; }).join(`, `)}.`;
+        const verdict = unionOk && disjointOk ? `Valid Partition of A` : `Not a Partition of A`;
+
+        summaryEl.innerHTML = `<strong>Verdict: ${verdict}</strong><br>1) ${unionText}<br>2) ${disjointText}`;
+        renderMathSafe(summaryEl);
+      }
+    }
+
+    /* =======================================================
+       PHASE 1 SELF-CHECKS
+       ======================================================= */
+    function checkSC11() {
+      const sel = document.querySelector(`input[name="q_sc11"]:checked`);
+      if (!sel) {
+        showFeedback(`sc-1-1-feedback`, false, `Select an option first`, `Choose one of the three verdicts above before checking.`);
+        return;
+      }
+      if (sel.value === `c`) {
+        appState.selfChecks.sc11 = true;
+        setBadgeStatus(`sc-1-1-badge`, true);
+        showFeedback(`sc-1-1-feedback`, true, `Correct!`, `$A_5 \\cap A_6 = \\{8\\} \\neq \\emptyset$ (not disjoint), and $9 \\in A$ is missing from $A_4 \\cup A_5 \\cup A_6$, so both conditions fail.`);
+      } else {
+        appState.selfChecks.sc11 = false;
+        setBadgeStatus(`sc-1-1-badge`, false);
+        showFeedback(`sc-1-1-feedback`, false, `Not quite`, `Check every element of $A = \\{1,\\dots,10\\}$ carefully: $8$ appears in both $A_5$ and $A_6$, AND $9$ is missing altogether.`);
+      }
+      updateProgressUI();
+      persistState();
+    }
+
+    function checkSC12() {
+      const sel = document.querySelector(`input[name="q_sc12"]:checked`);
+      if (!sel) {
+        showFeedback(`sc-1-2-feedback`, false, `Select an option first`, `Choose one of the verdicts above before checking.`);
+        return;
+      }
+      if (sel.value === `a`) {
+        appState.selfChecks.sc12 = true;
+        setBadgeStatus(`sc-1-2-badge`, true);
+        showFeedback(`sc-1-2-feedback`, true, `Correct!`, `$A_1 = \\{1,6\\}, A_2 = \\{2,7\\}, A_3 = \\{3,8\\}, A_4 = \\{4,9\\}, A_5 = \\{5,10\\}$. Their union is $A$ and they are pairwise disjoint.`);
+      } else {
+        appState.selfChecks.sc12 = false;
+        setBadgeStatus(`sc-1-2-badge`, false);
+        showFeedback(`sc-1-2-feedback`, false, `Try again`, `Write out $A_j = \\{j, j+5\\}$ for each $j = 1, 2, 3, 4, 5$. You can also inspect Ex 5.17c in the Visualizer above.`);
+      }
+      updateProgressUI();
+      persistState();
+    }
+
+    function checkSC13() {
+      const aEl = document.getElementById(`sc13-a`);
+      const bEl = document.getElementById(`sc13-b`);
+      if (!aEl || !bEl) return;
+      if (!aEl.value || !bEl.value) {
+        showFeedback(`sc-1-3-feedback`, false, `Complete both parts`, `Select an answer for both Part (a) and Part (b) before checking.`);
+        return;
+      }
+      if (aEl.value === `no_both` && bEl.value === `yes`) {
+        appState.selfChecks.sc13 = true;
+        setBadgeStatus(`sc-1-3-badge`, true);
+        showFeedback(`sc-1-3-feedback`, true, `Both parts correct!`, `In (a), $A_1 \\cap A_2 = \\{8\\}$ and $12 \\in A_2 \\setminus A$. In (b), $A_1 \\cup A_5 = \\{2,4,6,8,10,14,16\} = A$ and $A_1 \\cap A_5 = \\emptyset$, so $\\{A_1, A_5\\}$ is a valid partition.`);
+      } else {
+        appState.selfChecks.sc13 = false;
+        setBadgeStatus(`sc-1-3-badge`, false);
+        showFeedback(`sc-1-3-feedback`, false, `Check one or both parts`, `Remember $A = \\{2,4,6,8,10,14,16\\}$ does NOT contain $12$. Look at whether $A_2$ introduces $12$ and whether $A_1$ and $A_5$ share anything.`);
+      }
+      updateProgressUI();
+      persistState();
+    }
+
+    /* =======================================================
+       PHASE 2: EQUIVALENCE CLASS EXPLORER & MATRICES
+       ======================================================= */
+    function selectEquivElem(elVal) {
+      const btns = [3, 6, 10];
+      for (let i = 0; i < btns.length; i++) {
+        const b = document.getElementById(`ec-btn-${btns[i]}`);
+        if (b) b.className = btns[i] === elVal ? `preset-btn preset-btn--active` : `preset-btn`;
+      }
+
+      const inFirstBlock = elVal === 3 || elVal === 6;
+      const width = 620;
+      const height = 210;
+      let svg = `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Equivalence class diagram for ${elVal}">`;
+      svg += `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" class="svg-panel" />`;
+
+      // Left half: Partition Blocks
+      svg += `<text x="20" y="26" class="svg-text">Partition P = { {3, 6}, {10} }</text>`;
+      svg += `<rect x="20" y="42" width="160" height="140" class="${inFirstBlock ? `svg-block-1` : `svg-block-2`}" />`;
+      svg += `<text x="32" y="64" class="svg-subtext">Block 1: {3, 6}</text>`;
+      svg += `<circle cx="66" cy="115" r="24" class="${inFirstBlock ? `svg-node-highlight` : `svg-node`}" />`;
+      svg += `<text x="66" y="120" text-anchor="middle" class="svg-text">3</text>`;
+      svg += `<circle cx="136" cy="115" r="24" class="${inFirstBlock ? `svg-node-highlight` : `svg-node`}" />`;
+      svg += `<text x="136" y="120" text-anchor="middle" class="svg-text">6</text>`;
+
+      svg += `<rect x="196" y="42" width="100" height="140" class="${!inFirstBlock ? `svg-block-1` : `svg-block-2`}" />`;
+      svg += `<text x="208" y="64" class="svg-subtext">Block 2: {10}</text>`;
+      svg += `<circle cx="246" cy="115" r="24" class="${!inFirstBlock ? `svg-node-highlight` : `svg-node`}" />`;
+      svg += `<text x="246" y="120" text-anchor="middle" class="svg-text">10</text>`;
+
+      // Right half: Digraph of R
+      svg += `<text x="330" y="26" class="svg-text">Equivalence Relation R</text>`;
+      svg += `<rect x="330" y="42" width="270" height="140" class="svg-bg" stroke="var(--outline-variant)" stroke-width="1.5" />`;
+
+      // Bidirectional edge between 3 and 6
+      svg += `<line x1="398" y1="108" x2="452" y2="108" class="svg-edge" />`;
+      svg += `<line x1="452" y1="122" x2="398" y2="122" class="svg-edge" />`;
+      // Self-loops
+      svg += `<path d="M 366 93 C 350 62, 398 62, 382 93" class="svg-edge-loop" />`;
+      svg += `<path d="M 466 93 C 450 62, 498 62, 482 93" class="svg-edge-loop" />`;
+      svg += `<path d="M 546 93 C 530 62, 578 62, 562 93" class="svg-edge-loop" />`;
+
+      svg += `<circle cx="374" cy="115" r="22" class="${inFirstBlock ? `svg-node-highlight` : `svg-node`}" />`;
+      svg += `<text x="374" y="120" text-anchor="middle" class="svg-text">3</text>`;
+      svg += `<circle cx="474" cy="115" r="22" class="${inFirstBlock ? `svg-node-highlight` : `svg-node`}" />`;
+      svg += `<text x="474" y="120" text-anchor="middle" class="svg-text">6</text>`;
+      svg += `<circle cx="554" cy="115" r="22" class="${!inFirstBlock ? `svg-node-highlight` : `svg-node`}" />`;
+      svg += `<text x="554" y="120" text-anchor="middle" class="svg-text">10</text>`;
+
+      svg += `<text x="342" y="168" class="svg-subtext">R = {(3,3),(3,6),(6,3),(6,6),(10,10)}</text>`;
+      svg += `</svg>`;
+
+      const container = document.getElementById(`ec-viz-container`);
+      if (container) container.innerHTML = svg;
+
+      const readout = document.getElementById(`ec-viz-readout`);
+      if (readout) {
+        if (inFirstBlock) {
+          readout.innerHTML = `<strong>Selected $[${elVal}]$:</strong> Pairs starting with $${elVal}$ in $R$ are $(${elVal}, 3)$ and $(${elVal}, 6)$. Therefore $[${elVal}] = \\{3, 6\\}$ (note that $[3] = [6]$).`;
+        } else {
+          readout.innerHTML = `<strong>Selected $[10]$:</strong> The only pair starting with $10$ in $R$ is $(10, 10)$. Therefore $[10] = \\{10\\}$.`;
+        }
+        renderMathSafe(readout);
+      }
+    }
+
+    function buildMatrix(matrixKey) {
+      const cfg = MATRIX_CONFIGS[matrixKey];
+      if (!cfg) return;
+      const container = document.getElementById(cfg.containerId);
+      if (!container) return;
+
+      const elems = cfg.elements;
+      const selected = appState.matrices[matrixKey] || [];
+      let html = `<div class="matrix-head">x \\ y</div>`;
+      for (let j = 0; j < elems.length; j++) {
+        html += `<div class="matrix-head">${elems[j]}</div>`;
+      }
+
+      for (let i = 0; i < elems.length; i++) {
+        html += `<div class="matrix-head">${elems[i]}</div>`;
+        for (let j = 0; j < elems.length; j++) {
+          const pairKey = `${elems[i]},${elems[j]}`;
+          const isSel = selected.indexOf(pairKey) !== -1;
+          const cls = isSel ? `matrix-cell matrix-cell--selected` : `matrix-cell`;
+          html += `<button type="button" class="${cls}" aria-pressed="${isSel ? `true` : `false`}" onclick="toggleMatrixCell('${matrixKey}', '${pairKey}')">(${elems[i]},${elems[j]})</button>`;
+        }
+      }
+      container.innerHTML = html;
+      updateMatrixPreview(matrixKey);
+    }
+
+    function toggleMatrixCell(matrixKey, pairKey) {
+      if (!appState.matrices[matrixKey]) appState.matrices[matrixKey] = [];
+      const arr = appState.matrices[matrixKey];
+      const idx = arr.indexOf(pairKey);
+      if (idx === -1) {
+        arr.push(pairKey);
+      } else {
+        arr.splice(idx, 1);
+      }
+      buildMatrix(matrixKey);
+      if (matrixKey === `ex53q2`) {
+        renderEx53Q2Graph();
+      }
+      persistState();
+    }
+
+    function clearMatrix(matrixKey) {
+      appState.matrices[matrixKey] = [];
+      buildMatrix(matrixKey);
+      if (matrixKey === `ex53q2`) {
+        renderEx53Q2Graph();
+      }
+      persistState();
+    }
+
+    function updateMatrixPreview(matrixKey) {
+      const cfg = MATRIX_CONFIGS[matrixKey];
+      if (!cfg) return;
+      const previewEl = document.getElementById(cfg.previewId);
+      if (!previewEl) return;
+      const selected = appState.matrices[matrixKey] || [];
+      if (selected.length === 0) {
+        previewEl.innerHTML = `Selected pairs: $\\emptyset$ (0 pairs)`;
+      } else {
+        const formatted = selected.map(function(p) { return `(${p})`; }).join(`, `);
+        previewEl.innerHTML = `Selected pairs (${selected.length}): $\\{${formatted}\\}$`;
+      }
+      renderMathSafe(previewEl);
+    }
+
+    function samePairSet(selectedArr, expectedArr) {
+      if (!Array.isArray(selectedArr) || selectedArr.length !== expectedArr.length) return false;
+      for (let i = 0; i < expectedArr.length; i++) {
+        if (selectedArr.indexOf(expectedArr[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    function checkSC21() {
+      const expected = [`3,3`, `3,6`, `6,3`, `6,6`, `10,10`];
+      const selected = appState.matrices[`519`] || [];
+      if (samePairSet(selected, expected)) {
+        appState.selfChecks.sc21 = true;
+        setBadgeStatus(`sc-2-1-badge`, true);
+        showFeedback(`sc-2-1-feedback`, true, `Exact match!`, `$R = \\{(3,3), (3,6), (6,3), (6,6), (10,10)\\}$. Notice the two square blocks along the matrix diagonal.`);
+      } else {
+        appState.selfChecks.sc21 = false;
+        setBadgeStatus(`sc-2-1-badge`, false);
+        showFeedback(`sc-2-1-feedback`, false, `Not quite yet`, `You selected ${selected.length} pair(s), whereas $\\mathcal{P} = \\{\\{3,6\\}, \\{10\\}\\}$ requires $2^2 + 1^2 = 5$ pairs. Make sure $(3,6)$ and $(6,3)$ are both selected along with all three diagonal pairs.`);
+      }
+      updateProgressUI();
+      persistState();
+    }
+
+    function checkSC22() {
+      const cEl = document.getElementById(`sc22-count`);
+      const pEl = document.getElementById(`sc22-pairs`);
+      if (!cEl || !pEl) return;
+      if (!cEl.value || !pEl.value) {
+        showFeedback(`sc-2-2-feedback`, false, `Select both answers`, `Choose values for both dropdowns before checking.`);
+        return;
+      }
+      if (cEl.value === `2` && pEl.value === `8`) {
+        appState.selfChecks.sc22 = true;
+        setBadgeStatus(`sc-2-2-badge`, true);
+        showFeedback(`sc-2-2-feedback`, true, `Correct!`, `$[B_S] = \\{[1], [2]\\} = \\{\\{1,4\\}, \\{2,3\\}\\}$ has 2 distinct classes, and $S$ has $2^2 + 2^2 = 8$ ordered pairs.`);
+      } else {
+        appState.selfChecks.sc22 = false;
+        setBadgeStatus(`sc-2-2-badge`, false);
+        showFeedback(`sc-2-2-feedback`, false, `Re-check your counts`, `Distinct classes only count unique sets ($[1]=[4]$ is 1 class, $[2]=[3]$ is 1 class). Each 2-element block contributes $2 \\times 2 = 4$ ordered pairs to $S$.`);
+      }
+      updateProgressUI();
+      persistState();
+    }
+
+    /* =======================================================
+       PHASE 3: EXERCISE 5.3 (QUESTIONS 1-3)
+       ======================================================= */
+    function checkSC31() {
+      const sel = document.querySelector(`input[name="q_sc31"]:checked`);
+      if (!sel) {
+        showFeedback(`sc-3-1-feedback`, false, `Select an option`, `Choose an answer for Question 1 first.`);
+        return;
+      }
+      if (sel.value === `b`) {
+        appState.selfChecks.sc31 = true;
+        setBadgeStatus(`sc-3-1-badge`, true);
+        showFeedback(`sc-3-1-feedback`, true, `Correct!`, `Although $A_1 \\cup A_2 \\cup A_3 = A$, the collection fails pairwise disjointness because $d \\in A_1 \\cap A_3$. Hence it is not a partition of $A$.`);
+      } else {
+        appState.selfChecks.sc31 = false;
+        setBadgeStatus(`sc-3-1-badge`, false);
+        showFeedback(`sc-3-1-feedback`, false, `Not quite`, `Check which element appears in both $A_1 = \\{a,c,d\\}$ and $A_3 = \\{d,f\\}$.`);
+      }
+      updateProgressUI();
+      persistState();
+    }
+
+    function renderEx53Q2Graph() {
+      const wrap = document.getElementById(`ex53q2-graph-wrap`);
+      if (!wrap) return;
+      const sel = appState.matrices[`ex53q2`] || [];
+      const coords = {
+        2: { x: 65, y: 110 },
+        7: { x: 175, y: 110 },
+        3: { x: 265, y: 110 }
+      };
+
+      let svg = `<svg viewBox="0 0 330 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Directed graph of selected pairs on {2,3,7}">`;
+      svg += `<rect x="1" y="1" width="328" height="178" class="svg-bg" stroke="var(--outline-variant)" stroke-width="1" />`;
+      svg += `<defs><marker id="arrow-h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-1)" /></marker></defs>`;
+
+      // Self-loops
+      const elems = [2, 3, 7];
+      for (let i = 0; i < elems.length; i++) {
+        const e = elems[i];
+        if (sel.indexOf(`${e},${e}`) !== -1) {
+          const c = coords[e];
+          svg += `<path d="M ${c.x - 10} ${c.y - 20} C ${c.x - 24} ${c.y - 58}, ${c.x + 24} ${c.y - 58}, ${c.x + 10} ${c.y - 20}" class="svg-edge-loop" />`;
+        }
+      }
+
+      // Directed edges between distinct nodes
+      for (let k = 0; k < sel.length; k++) {
+        const parts = sel[k].split(`,`);
+        const u = Number(parts[0]);
+        const v = Number(parts[1]);
+        if (u !== v && coords[u] && coords[v]) {
+          const cu = coords[u];
+          const cv = coords[v];
+          const dx = cv.x - cu.x;
+          const midX = (cu.x + cv.x) / 2;
+          const curveY = dx > 0 ? cu.y - 34 : cu.y + 34;
+          const startX = cu.x + (dx > 0 ? 18 : -18);
+          const endX = cv.x + (dx > 0 ? -18 : 18);
+          const startY = cu.y + (dx > 0 ? -12 : 12);
+          const endY = cv.y + (dx > 0 ? -12 : 12);
+          svg += `<path d="M ${startX} ${startY} Q ${midX} ${curveY} ${endX} ${endY}" class="svg-edge" marker-end="url(#arrow-h)" />`;
+        }
+      }
+
+      // Nodes
+      for (let i = 0; i < elems.length; i++) {
+        const e = elems[i];
+        const c = coords[e];
+        svg += `<circle cx="${c.x}" cy="${c.y}" r="22" class="svg-node-highlight" />`;
+        svg += `<text x="${c.x}" y="${c.y + 5}" text-anchor="middle" class="svg-text">${e}</text>`;
+      }
+
+      svg += `<text x="16" y="166" class="svg-subtext">Target: 2 and 7 mutually connected + all 3 self-loops.</text>`;
+      svg += `</svg>`;
+      wrap.innerHTML = svg;
+    }
+
+    function checkSC32() {
+      const expected = [`2,2`, `2,7`, `7,2`, `7,7`, `3,3`];
+      const selected = appState.matrices[`ex53q2`] || [];
+      if (samePairSet(selected, expected)) {
+        appState.selfChecks.sc32 = true;
+        setBadgeStatus(`sc-3-2-badge`, true);
+        showFeedback(`sc-3-2-feedback`, true, `Correct!`, `$R = \\{(2,2), (2,7), (7,2), (7,7), (3,3)\\}$. Every element in $\\{2,7\\}$ relates to every element in $\\{2,7\\}$, and $3$ relates only to itself.`);
+      } else {
+        appState.selfChecks.sc32 = false;
+        setBadgeStatus(`sc-3-2-badge`, false);
+        showFeedback(`sc-3-2-feedback`, false, `Check your pairs`, `Check that you have no edges touching $3$ except $(3,3)$, and all four pairs within $\\{2,7\\} \\times \\{2,7\\}$ are selected.`);
+      }
+      updateProgressUI();
+      persistState();
+    }
+
+    function checkSC33() {
+      const expected = [`2,2`, `3,3`, `5,5`, `7,7`, `2,5`, `5,2`];
+      const selected = appState.matrices[`ex53q3`] || [];
+      const refl = document.getElementById(`q3-refl`);
+      const sym = document.getElementById(`q3-sym`);
+      const trans = document.getElementById(`q3-trans`);
+      const cls = document.getElementById(`q3-classes`);
+      if (!refl || !sym || !trans || !cls) return;
+
+      const matrixOk = samePairSet(selected, expected);
+      const proofOk = refl.value === `ok` && sym.value === `ok` && trans.value === `ok`;
+      const clsOk = cls.value === `c1`;
+
+      if (matrixOk && proofOk && clsOk) {
+        appState.selfChecks.sc33 = true;
+        setBadgeStatus(`sc-3-3-badge`, true);
+        showFeedback(`sc-3-3-feedback`, true, `All parts of Question 3 solved!`, `$R = \\{(2,2), (3,3), (5,5), (7,7), (2,5), (5,2)\\}$ is reflexive, symmetric, and transitive, producing 3 equivalence classes: $[2] = [5] = \\{2,5\\}$, $[3] = \\{3\\}$, and $[7] = \\{7\\}$.`);
+      } else {
+        appState.selfChecks.sc33 = false;
+        setBadgeStatus(`sc-3-3-badge`, false);
+        const issues = [];
+        if (!matrixOk) issues.push(`Step 1 matrix should have the 4 diagonal pairs plus $(2,5)$ and $(5,2)$ (since $2-5=-3$ and $5-2=3$ are divisible by $3$)`);
+        if (!proofOk) issues.push(`Step 2 proof justifications need one or more corrections`);
+        if (!clsOk) issues.push(`Step 3 equivalence classes are $\\{2,5\\}, \\{3\\}, \\{7\\}$`);
+        showFeedback(`sc-3-3-feedback`, false, `Review these parts:`, issues.join(`; `) + `.`);
+      }
+      updateProgressUI();
+      persistState();
+    }
+
+    /* =======================================================
+       PHASE 4: CHECKPOINT QUIZ & PDF SCORE CARD
+       ======================================================= */
+    function handleIdentityInput() {
+      const nameEl = document.getElementById(`student-name`);
+      const idEl = document.getElementById(`student-id`);
+      if (nameEl) {
+        appState.studentName = nameEl.value.trim();
+        clearFieldError(`fg-student-name`, `err-student-name`, `student-name`);
+      }
+      if (idEl) {
+        appState.studentId = idEl.value.trim();
+        clearFieldError(`fg-student-id`, `err-student-id`, `student-id`);
+      }
+      updateScoreCardView();
+      persistState();
+    }
+
+    function setFieldError(groupId, errId, inputId, msg) {
+      const fg = document.getElementById(groupId);
+      const err = document.getElementById(errId);
+      const inp = document.getElementById(inputId);
+      if (fg) fg.classList.add(`field-group--error`);
+      if (inp) inp.classList.add(`text-input--error`);
+      if (err) {
+        err.textContent = msg;
+        err.style.display = `block`;
+      }
+    }
+
+    function clearFieldError(groupId, errId, inputId) {
+      const fg = document.getElementById(groupId);
+      const err = document.getElementById(errId);
+      const inp = document.getElementById(inputId);
+      if (fg) fg.classList.remove(`field-group--error`);
+      if (inp) inp.classList.remove(`text-input--error`);
+      if (err) {
+        err.textContent = ``;
+        err.style.display = `none`;
+      }
+    }
+
+    function saveQuizDraft() {
+      const q1 = document.querySelector(`input[name="cp_q1"]:checked`);
+      const q2 = document.querySelector(`input[name="cp_q2"]:checked`);
+      const q3 = document.querySelector(`input[name="cp_q3"]:checked`);
+      appState.quizAnswers.q1 = q1 ? q1.value : ``;
+      appState.quizAnswers.q2 = q2 ? q2.value : ``;
+      appState.quizAnswers.q3 = q3 ? q3.value : ``;
+      persistState();
+    }
+
+    function gradeCheckpointQuiz() {
+      saveQuizDraft();
+      const a1 = appState.quizAnswers.q1;
+      const a2 = appState.quizAnswers.q2;
+      const a3 = appState.quizAnswers.q3;
+
+      if (!a1 || !a2 || !a3) {
+        showFeedback(`cp-summary-feedback`, false, `Answer all 3 questions first`, `Please select an option for Question 1, Question 2, and Question 3 before grading.`);
+        return;
+      }
+
+      const ok1 = a1 === `b`;
+      const ok2 = a2 === `c`;
+      const ok3 = a3 === `b`;
+
+      appState.quizDetails = { q1: ok1, q2: ok2, q3: ok3 };
+      appState.quizScore = (ok1 ? 1 : 0) + (ok2 ? 1 : 0) + (ok3 ? 1 : 0);
+      appState.quizGraded = true;
+      appState.selfChecks.cpQuiz = appState.quizScore === 3;
+
+      showFeedback(
+        `cp-q1-feedback`,
+        ok1,
+        ok1 ? `Question 1 Correct (1/1)` : `Question 1 Incorrect (0/1)`,
+        `In Example 5.18c, $A_3 = \\{4,6,12\\}$ contains $12 \\notin A = \\{2,4,6,8,10,14,16\\}$. Although $A_3, A_4, A_5$ are pairwise disjoint, $A_3 \\cup A_4 \\cup A_5 \\neq A$, so it is not a partition of $A$.`
+      );
+
+      showFeedback(
+        `cp-q2-feedback`,
+        ok2,
+        ok2 ? `Question 2 Correct (1/1)` : `Question 2 Incorrect (0/1)`,
+        `From Exercise 5.3 Q2, $\\mathcal{P} = \\{\\{2,7\\}, \\{3\\}\\}$ induces $R = (\\{2,7\\} \\times \\{2,7\\}) \\cup (\\{3\\} \\times \\{3\\}) = \\{(2,2), (2,7), (7,2), (7,7), (3,3)\\}$.`
+      );
+
+      showFeedback(
+        `cp-q3-feedback`,
+        ok3,
+        ok3 ? `Question 3 Correct (1/1)` : `Question 3 Incorrect (0/1)`,
+        `From Example 5.19, $[3] = [6] = \\{3,6\\}$ are the same class and $[10] = \\{10\\}$, so there are 2 distinct equivalence classes and $[A_R] = \\{[3], [10]\\}$.`
+      );
+
+      const pct = Math.round((appState.quizScore / 3) * 100);
+      const gradeBtn = document.getElementById(`btn-grade-quiz`);
+      if (gradeBtn) {
+        gradeBtn.className = `button button--secondary`;
+        gradeBtn.textContent = `Re-Grade Checkpoint Quiz`;
+      }
+      showFeedback(
+        `cp-summary-feedback`,
+        appState.quizScore >= 2,
+        `Checkpoint Graded: ${appState.quizScore} / 3 (${pct}%)`,
+        appState.quizScore === 3
+          ? `Full marks! Enter your Full Name and Student ID above (if not done yet) and click "Generate & Print / Save PDF Score Card" below.`
+          : `Review the feedback above. You may revise any answer and click "Grade Checkpoint Quiz" again, or proceed to generate your Score Card.`
+      );
+
+      updateProgressUI();
+      persistState();
+    }
+
+    function formatTimestampNow() {
+      const d = new Date();
+      try {
+        return d.toLocaleString(`en-US`, {
+          year: `numeric`,
+          month: `long`,
+          day: `numeric`,
+          hour: `2-digit`,
+          minute: `2-digit`,
+          second: `2-digit`
+        });
+      } catch (e) {
+        return d.toISOString();
+      }
+    }
+
+    function updateScoreCardView() {
+      const nameEl = document.getElementById(`scard-name`);
+      const idEl = document.getElementById(`scard-id`);
+      const tsEl = document.getElementById(`scard-timestamp`);
+      const qsEl = document.getElementById(`scard-quiz-score`);
+      const scEl = document.getElementById(`scard-self-checks`);
+      const bdEl = document.getElementById(`scard-quiz-breakdown`);
+      const badgeEl = document.getElementById(`scard-status-badge`);
+
+      if (nameEl) nameEl.textContent = appState.studentName || `Not entered yet`;
+      if (idEl) idEl.textContent = appState.studentId || `Not entered yet`;
+      if (tsEl) tsEl.textContent = appState.completionTimestamp || `Not generated yet`;
+
+      if (qsEl) {
+        qsEl.textContent = appState.quizGraded
+          ? `${appState.quizScore} / 3 (${Math.round((appState.quizScore / 3) * 100)}%)`
+          : `Not graded yet`;
+      }
+
+      let checksDone = 0;
+      const keys = Object.keys(appState.selfChecks);
+      for (let i = 0; i < keys.length; i++) {
+        if (appState.selfChecks[keys[i]]) checksDone++;
+      }
+      if (scEl) scEl.textContent = `${checksDone} / ${TOTAL_SELF_CHECKS}`;
+
+      if (bdEl) {
+        if (appState.quizGraded) {
+          const d = appState.quizDetails;
+          bdEl.textContent = `Checkpoint breakdown: Q1 (Ex. 5.18c): ${d.q1 ? `Correct` : `Incorrect`} · Q2 (Ex. 5.3 Q2): ${d.q2 ? `Correct` : `Incorrect`} · Q3 (Ex. 5.19): ${d.q3 ? `Correct` : `Incorrect`}.`;
+        } else {
+          bdEl.textContent = `Checkpoint breakdown: Q1 (Ex. 5.18c): Pending · Q2 (Ex. 5.3 Q2): Pending · Q3 (Ex. 5.19): Pending.`;
+        }
+      }
+
+      if (badgeEl) {
+        if (appState.completionTimestamp && appState.quizGraded && appState.studentName && appState.studentId) {
+          badgeEl.className = `status-tag status-tag--positive`;
+          badgeEl.textContent = `Ready for UFUTURE Upload`;
+        } else {
+          badgeEl.className = `status-tag status-tag--neutral`;
+          badgeEl.textContent = `Pending Generation`;
+        }
+      }
+    }
+
+    function validateBeforeScoreCard() {
+      const nameInput = document.getElementById(`student-name`);
+      const idInput = document.getElementById(`student-id`);
+      const errBox = document.getElementById(`scorecard-error-box`);
+      const issues = [];
+
+      const nameVal = nameInput ? nameInput.value.trim() : ``;
+      const idVal = idInput ? idInput.value.trim() : ``;
+      appState.studentName = nameVal;
+      appState.studentId = idVal;
+
+      if (!nameVal) {
+        setFieldError(`fg-student-name`, `err-student-name`, `student-name`, `Enter your Full Name before generating the Score Card.`);
+        issues.push(`Full Name is missing`);
+      } else {
+        clearFieldError(`fg-student-name`, `err-student-name`, `student-name`);
+      }
+
+      if (!idVal) {
+        setFieldError(`fg-student-id`, `err-student-id`, `student-id`, `Enter your Student ID before generating the Score Card.`);
+        issues.push(`Student ID is missing`);
+      } else {
+        clearFieldError(`fg-student-id`, `err-student-id`, `student-id`);
+      }
+
+      if (!appState.quizGraded) {
+        issues.push(`Grade the 3-question Checkpoint Quiz first`);
+      }
+
+      if (issues.length > 0) {
+        if (errBox) {
+          showFeedback(`scorecard-error-box`, false, `Cannot generate Score Card yet`, `Please fix the following: ${issues.join(`; `)}.`);
+        }
+        return false;
+      }
+
+      if (errBox) errBox.innerHTML = ``;
+      return true;
+    }
+
+    function generateAndPrintScoreCard() {
+      if (!validateBeforeScoreCard()) return;
+
+      appState.completionTimestamp = formatTimestampNow();
+      appState.phases[4] = true;
+      updateProgressUI();
+      persistState();
+
+      const sheet = document.getElementById(`score-card-sheet`);
+      if (sheet && typeof sheet.scrollIntoView === 'function') {
+        sheet.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+      }
+
+      const errBox = document.getElementById(`scorecard-error-box`);
+      if (errBox) {
+        showFeedback(
+          `scorecard-error-box`,
+          true,
+          `Score Card generated at ${appState.completionTimestamp}`,
+          `Your print dialog is opening. Choose <strong>Save as PDF</strong> (or Microsoft Print to PDF) and upload the saved PDF file to UFUTURE.`
+        );
+      }
+
+      try {
+        window.print();
+      } catch (e) {}
+    }
+
+    function downloadTextReceipt() {
+      if (!validateBeforeScoreCard()) return;
+      if (!appState.completionTimestamp) {
+        appState.completionTimestamp = formatTimestampNow();
+        appState.phases[4] = true;
+        updateProgressUI();
+        persistState();
+      }
+
+      const lines = [
+        `MAT210 DISCRETE MATHEMATICS — COMPLETION SCORE CARD`,
+        `Section 5.3: Partitions and Equivalence Classes (pp. 115-119)`,
+        `============================================================`,
+        `Full Name:            ${appState.studentName}`,
+        `Student ID:           ${appState.studentId}`,
+        `Completion Timestamp: ${appState.completionTimestamp}`,
+        `Checkpoint Score:     ${appState.quizScore} / 3 (${Math.round((appState.quizScore / 3) * 100)}%)`,
+        `  - Q1 (Ex. 5.18c):   ${appState.quizDetails.q1 ? `Correct` : `Incorrect`}`,
+        `  - Q2 (Ex. 5.3 Q2):  ${appState.quizDetails.q2 ? `Correct` : `Incorrect`}`,
+        `  - Q3 (Ex. 5.19):    ${appState.quizDetails.q3 ? `Correct` : `Incorrect`}`,
+        `Checked-Off Phases:`,
+        `  - Phase 1 (Verifying Partitions):    ${appState.phases[1] ? `Completed` : `Pending`}`,
+        `  - Phase 2 (Equivalence Classes):     ${appState.phases[2] ? `Completed` : `Pending`}`,
+        `  - Phase 3 (Exercise 5.3 Q1-Q3):      ${appState.phases[3] ? `Completed` : `Pending`}`,
+        `  - Phase 4 (UFUTURE Checkpoint):      ${appState.phases[4] ? `Completed` : `Pending`}`
+      ].join(`\n`);
+
+      const safeId = appState.studentId.replace(/[^a-zA-Z0-9_-]/g, `_`) || `student`;
+      const filename = `MAT210_Sec5_3_ScoreCard_${safeId}.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      }
+    }
+
+    function resetModuleProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to confirm reset`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reset All Progress`;
+
+      appState.phases = { 1: false, 2: false, 3: false, 4: false };
+      appState.selfChecks = {
+        sc11: false, sc12: false, sc13: false,
+        sc21: false, sc22: false, sc31: false,
+        sc32: false, sc33: false, cpQuiz: false
+      };
+      appState.matrices = { '519': [], 'ex53q2': [], 'ex53q3': [] };
+      appState.studentName = ``;
+      appState.studentId = ``;
+      appState.quizAnswers = { q1: ``, q2: ``, q3: `` };
+      appState.quizGraded = false;
+      appState.quizScore = null;
+      appState.quizDetails = { q1: null, q2: null, q3: null };
+      appState.completionTimestamp = ``;
+
+      const inputs = document.querySelectorAll(`input[type="radio"]`);
+      for (let i = 0; i < inputs.length; i++) inputs[i].checked = false;
+
+      const selects = document.querySelectorAll(`select.select-input`);
+      for (let i = 0; i < selects.length; i++) selects[i].value = ``;
+
+      const nameEl = document.getElementById(`student-name`);
+      if (nameEl) nameEl.value = ``;
+      const idEl = document.getElementById(`student-id`);
+      if (idEl) idEl.value = ``;
+
+      const fbIds = [
+        `sc-1-1-feedback`, `sc-1-2-feedback`, `sc-1-3-feedback`,
+        `sc-2-1-feedback`, `sc-2-2-feedback`, `sc-3-1-feedback`,
+        `sc-3-2-feedback`, `sc-3-3-feedback`, `cp-q1-feedback`,
+        `cp-q2-feedback`, `cp-q3-feedback`, `cp-summary-feedback`,
+        `scorecard-error-box`
+      ];
+      for (let i = 0; i < fbIds.length; i++) {
+        const fb = document.getElementById(fbIds[i]);
+        if (fb) fb.innerHTML = ``;
+      }
+
+      const badges = [`sc-1-1-badge`, `sc-1-2-badge`, `sc-1-3-badge`, `sc-2-1-badge`, `sc-2-2-badge`, `sc-3-1-badge`, `sc-3-2-badge`, `sc-3-3-badge`];
+      for (let i = 0; i < badges.length; i++) setBadgeStatus(badges[i], false);
+
+      const gradeBtn = document.getElementById(`btn-grade-quiz`);
+      if (gradeBtn) {
+        gradeBtn.className = `button`;
+        gradeBtn.textContent = `Grade Checkpoint Quiz`;
+      }
+
+      buildMatrix(`519`);
+      buildMatrix(`ex53q2`);
+      buildMatrix(`ex53q3`);
+      renderEx53Q2Graph();
+      updateProgressUI();
+      persistState();
+    }
+
+    function restoreStateToDom(saved) {
+      if (!saved || typeof saved !== 'object') return;
+      if (saved.phases) appState.phases = Object.assign({}, appState.phases, saved.phases);
+      if (saved.selfChecks) appState.selfChecks = Object.assign({}, appState.selfChecks, saved.selfChecks);
+      if (saved.matrices) appState.matrices = Object.assign({}, appState.matrices, saved.matrices);
+      if (typeof saved.studentName === 'string') appState.studentName = saved.studentName;
+      if (typeof saved.studentId === 'string') appState.studentId = saved.studentId;
+      if (saved.quizAnswers) appState.quizAnswers = Object.assign({}, appState.quizAnswers, saved.quizAnswers);
+      if (typeof saved.quizGraded === 'boolean') appState.quizGraded = saved.quizGraded;
+      if (typeof saved.quizScore === 'number') appState.quizScore = saved.quizScore;
+      if (saved.quizDetails) appState.quizDetails = Object.assign({}, appState.quizDetails, saved.quizDetails);
+      if (typeof saved.completionTimestamp === 'string') appState.completionTimestamp = saved.completionTimestamp;
+
+      const nameEl = document.getElementById(`student-name`);
+      if (nameEl) nameEl.value = appState.studentName;
+      const idEl = document.getElementById(`student-id`);
+      if (idEl) idEl.value = appState.studentId;
+
+      if (appState.quizAnswers.q1) {
+        const r1 = document.querySelector(`input[name="cp_q1"][value="${appState.quizAnswers.q1}"]`);
+        if (r1) r1.checked = true;
+      }
+      if (appState.quizAnswers.q2) {
+        const r2 = document.querySelector(`input[name="cp_q2"][value="${appState.quizAnswers.q2}"]`);
+        if (r2) r2.checked = true;
+      }
+      if (appState.quizAnswers.q3) {
+        const r3 = document.querySelector(`input[name="cp_q3"][value="${appState.quizAnswers.q3}"]`);
+        if (r3) r3.checked = true;
+      }
+
+      setBadgeStatus(`sc-1-1-badge`, appState.selfChecks.sc11);
+      setBadgeStatus(`sc-1-2-badge`, appState.selfChecks.sc12);
+      setBadgeStatus(`sc-1-3-badge`, appState.selfChecks.sc13);
+      setBadgeStatus(`sc-2-1-badge`, appState.selfChecks.sc21);
+      setBadgeStatus(`sc-2-2-badge`, appState.selfChecks.sc22);
+      setBadgeStatus(`sc-3-1-badge`, appState.selfChecks.sc31);
+      setBadgeStatus(`sc-3-2-badge`, appState.selfChecks.sc32);
+      setBadgeStatus(`sc-3-3-badge`, appState.selfChecks.sc33);
+
+      if (appState.quizGraded) {
+        gradeCheckpointQuiz();
+      }
+    }
+
+    async function initModule() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) restoreStateToDom(saved);
+        } catch (e) {}
+      }
+
+      setPartitionViz(`517a`);
+      selectEquivElem(3);
+      buildMatrix(`519`);
+      buildMatrix(`ex53q2`);
+      buildMatrix(`ex53q3`);
+      renderEx53Q2Graph();
+      updateProgressUI();
+
+      setTimeout(function() {
+        renderMathSafe(document.body);
+      }, 150);
+      window.addEventListener(`load`, function() {
+        renderMathSafe(document.body);
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener(`DOMContentLoaded`, initModule);
+    } else {
+      initModule();
+    }
+  </script>
+</body>
+</html>
