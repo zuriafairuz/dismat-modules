@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>MAT210 Chapter 5.2: Properties of Relations, Partial Orders &amp; Equivalence Relations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Handbook style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --error-rule: 5px solid var(--error);
+      --positive-rule: 5px solid var(--positive);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* Shared semantic tokens */
+      --positive: #00703c;
+      --on-positive: #ffffff;
+      --positive-container: #e4f2eb;
+      --on-positive-container: #004223;
+      --warning: #944b00;
+      --warning-container: #fcf0d6;
+      --on-warning-container: #5c2e00;
+      --error-container: #fbe8e5;
+      --on-error-container: #8a1f0e;
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.5rem + 2.4vw, 3.125rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.0625rem);
+      --subhead-size: clamp(1.1875rem, 1.08rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    .main-column {
+      max-width: 72ch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+    h1 {
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.08;
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    h2 {
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+    }
+    h3 {
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .lede {
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+      line-height: 1.45;
+      color: var(--on-surface);
+      max-width: 62ch;
+    }
+
+    .caption, .hint-text {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .math-expr {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.005em;
+    }
+
+    .math-block {
+      font-variant-numeric: tabular-nums;
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-size: 0.88em;
+      margin: 0 var(--space-xs);
+    }
+    .frac-num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac-den {
+      padding: 1px 3px 0;
+    }
+
+    /* Links */
+    a {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover { text-decoration-thickness: 3px; }
+    a:visited { color: var(--secondary); }
+    a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Treatment 1: Heavy top index rule & square step badges */
+    .masthead {
+      grid-column: 1 / -1;
+    }
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .phase-heading-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.9375rem;
+      margin-top: 2px;
+    }
+
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      white-space: nowrap;
+    }
+    .status-tag--done {
+      background: var(--positive-container);
+      color: var(--on-positive-container);
+    }
+    .status-tag--warn {
+      background: var(--warning-container);
+      color: var(--on-warning-container);
+    }
+    .status-tag--error {
+      background: var(--error-container);
+      color: var(--on-error-container);
+    }
+
+    /* Treatment 2: Inset blue rule */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+    .inset--plain {
+      border-left: var(--inset-rule);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+
+    /* Treatment 3: Grounded action buttons */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: 0.6875rem var(--space-md);
+      min-height: 44px;
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .button:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+    }
+    .button--secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .button:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Treatment 4: Yellow focus */
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible,
+    button:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    /* Tables (Handbook: no vertical lines or zebra stripes) */
+    .table-scroll {
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+    table.ruled-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.ruled-table thead th {
+      text-align: left;
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 2px solid var(--on-surface);
+      vertical-align: bottom;
+    }
+    table.ruled-table tbody td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.ruled-table tbody th {
+      text-align: left;
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    .num-col {
+      text-align: right !important;
+      padding-right: 0 !important;
+    }
+
+    /* Sidebar / Progress Rail */
+    .progress-rail {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .rail-title {
+      font-weight: 800;
+      font-size: var(--subhead-size);
+    }
+    .summary-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--outline-variant);
+    }
+    .summary-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.9375rem;
+    }
+    .summary-key { font-weight: 700; }
+    .summary-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .phase-nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .phase-nav-list a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    /* Key figures row */
+    .figures-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    .figure-inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .figure-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .figure-value {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+    }
+    .figure-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    /* Interactive Relation Matrix Lab */
+    .matrix-lab {
+      border-top: 2px solid var(--on-surface);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-lg) 0;
+      margin-top: var(--space-md);
+    }
+    .matrix-lab-grid {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin-top: var(--space-md);
+    }
+    .matrix-table {
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+    .matrix-table th {
+      font-size: 0.875rem;
+      font-weight: 700;
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+    .matrix-table td {
+      padding: 2px;
+    }
+    .matrix-cell-btn {
+      width: 48px;
+      height: 44px;
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .matrix-cell-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .matrix-cell-btn.is-diagonal {
+      box-shadow: inset 0 0 0 2px var(--tertiary);
+    }
+    .matrix-cell-btn[aria-pressed="true"].is-diagonal {
+      box-shadow: inset 0 0 0 2px var(--primary-container);
+    }
+
+    .matrix-static-table {
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-sm) 0;
+    }
+    .matrix-static-table th,
+    .matrix-static-table td {
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-xs) var(--space-sm);
+      text-align: center;
+      font-size: 0.875rem;
+    }
+    .matrix-static-table th {
+      background: var(--surface-container-low);
+      font-weight: 700;
+    }
+    .matrix-static-table td.cell-in {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .matrix-static-table td.cell-fail {
+      background: var(--error-container);
+      color: var(--on-error-container);
+      font-weight: 700;
+    }
+
+    /* Problem Workbenches */
+    .problem-card {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+      container-type: inline-size;
+    }
+    .problem-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .problem-title {
+      font-weight: 800;
+      font-size: var(--subhead-size);
+    }
+
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    @container (max-width: 520px) {
+      .prop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    fieldset.prop-fieldset {
+      border: 0;
+      border-top: 1px solid var(--outline-variant);
+      padding: var(--space-sm) 0 0 0;
+      margin: 0;
+    }
+    fieldset.prop-fieldset legend {
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0;
+      margin-bottom: var(--space-xs);
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .choice-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      border: 2px solid var(--outline);
+      background: var(--background);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+    }
+    .choice-label input[type="radio"],
+    .choice-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      margin: 0;
+      cursor: pointer;
+    }
+    .choice-label:has(input:checked) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Stack choices for longer justifications or quiz options */
+    .choice-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .choice-stack .choice-label {
+      width: 100%;
+      justify-content: flex-start;
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    /* Warmup chip grid for Exercise 5.2 Q1, Q4, Q6 */
+    .pair-picker-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin: var(--space-sm) 0;
+    }
+    .pair-chip {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .pair-chip[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Field groups & Inputs */
+    .field-group {
+      margin-bottom: var(--space-md);
+      max-width: 44ch;
+    }
+    .field-group--error {
+      border-left: var(--error-rule);
+      padding-left: var(--space-md);
+    }
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: var(--space-xs);
+      color: var(--on-surface);
+    }
+    .field-hint {
+      display: block;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .field-error-msg {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--error);
+      margin-bottom: var(--space-xs);
+    }
+    .text-input,
+    .select-input {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+
+    /* Expandable Hints & Worked Solutions */
+    details.hint-drawer {
+      margin-top: var(--space-md);
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+    }
+    details.hint-drawer summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--tertiary);
+      padding: var(--space-xs) 0;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    details.hint-drawer[open] summary {
+      margin-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .feedback-panel {
+      margin-top: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+    }
+    .feedback-panel--pass {
+      background: var(--positive-container);
+      border-left: var(--positive-rule);
+      color: var(--on-surface);
+    }
+    .feedback-panel--error {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: var(--error-rule);
+      color: var(--on-surface);
+    }
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: var(--space-xs);
+    }
+    .feedback-panel--error .feedback-title {
+      color: var(--error);
+    }
+    .feedback-panel--pass .feedback-title {
+      color: var(--positive);
+    }
+
+    /* Quiz question blocks */
+    .quiz-item {
+      border-top: 1px solid var(--outline-variant);
+      padding: var(--space-lg) 0;
+    }
+    .quiz-item-num {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Completion Score Card */
+    .score-card {
+      border-top: var(--top-index-rule);
+      border-right: 2px solid var(--on-surface);
+      border-bottom: 2px solid var(--on-surface);
+      border-left: 2px solid var(--on-surface);
+      background: var(--background);
+      padding: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .score-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: 2px solid var(--on-surface);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .inline-notice {
+      margin-top: var(--space-sm);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .inline-notice--error {
+      color: var(--error);
+    }
+    .inline-notice--ok {
+      color: var(--positive);
+    }
+
+    .hidden-panel {
+      display: none;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+      .progress-rail {
+        order: -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .matrix-lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .matrix-cell-btn {
+        width: 44px;
+        height: 44px;
+      }
+      .prop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Clean single-page UFUTURE Score Card printing */
+    @media print {
+      body {
+        background: var(--background);
+      }
+      .masthead,
+      .progress-rail,
+      #phase-1,
+      #phase-2,
+      #phase-3,
+      #quiz-controls-area,
+      #quiz-questions-wrap,
+      #student-form-wrap,
+      .no-print {
+        display: none !important;
+      }
+      .page-grid {
+        display: block;
+        padding: 0;
+        max-width: 100%;
+      }
+      .main-column {
+        max-width: 100%;
+      }
+      #phase-4 {
+        border: 0;
+        padding: 0;
+      }
+      #phase-4 .phase-heading-row,
+      #phase-4 > p {
+        display: none !important;
+      }
+      .score-card {
+        margin-top: 0;
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="masthead">
+      <div class="index-header">
+        <span>MAT210 Discrete Mathematics · Ch. 5 Relations &amp; Functions</span>
+        <span>Self-Paced Module · Pages 113–115</span>
+      </div>
+      <h1>Properties of Relations, Partial Orders &amp; Equivalence Relations</h1>
+      <p class="lede">
+        Work through Example 5.16 (b–d) and Exercise 5.2 (Questions 1–6) step by step. Verify whether each relation is reflexive, symmetric, antisymmetric, or transitive, state an exact counterexample whenever a property fails, and classify the relation before generating your UFUTURE completion score card.
+      </p>
+    </header>
+
+    <main class="main-column">
+      <!-- PHASE 1: CONCEPT DIAGNOSTIC & MATRIX LAB -->
+      <section id="phase-1" aria-labelledby="phase-1-heading">
+        <div class="phase-heading-row">
+          <span class="step-badge" aria-hidden="true">1</span>
+          <div>
+            <h2 id="phase-1-heading">Verify four independent properties before classifying a relation</h2>
+            <p class="caption">Reference definitions from Ch. 5.2 (pp. 109–112) and interactive 4×4 matrix lab</p>
+          </div>
+        </div>
+
+        <p>
+          Let ℛ be a relation on a set A (so ℛ ⊆ A × A). You determine the properties of ℛ by checking four definitions one at a time. Each failing property requires a concrete witness from A.
+        </p>
+
+        <div class="table-scroll">
+          <table class="ruled-table">
+            <thead>
+              <tr>
+                <th scope="col">Property</th>
+                <th scope="col">Condition for all elements in A</th>
+                <th scope="col">How to prove it fails (counterexample)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Reflexive</th>
+                <td class="math-expr">∀ x ∈ A, (x, x) ∈ ℛ</td>
+                <td class="math-expr">Find one element a ∈ A with (a, a) ∉ ℛ.</td>
+              </tr>
+              <tr>
+                <th scope="row">Symmetric</th>
+                <td class="math-expr">∀ x, y ∈ A, if (x, y) ∈ ℛ then (y, x) ∈ ℛ</td>
+                <td class="math-expr">Find (a, b) ∈ ℛ such that (b, a) ∉ ℛ.</td>
+              </tr>
+              <tr>
+                <th scope="row">Antisymmetric</th>
+                <td class="math-expr">∀ x, y ∈ A, if (x, y) ∈ ℛ and (y, x) ∈ ℛ then x = y</td>
+                <td class="math-expr">Find distinct a ≠ b with both (a, b) ∈ ℛ and (b, a) ∈ ℛ.</td>
+              </tr>
+              <tr>
+                <th scope="row">Transitive</th>
+                <td class="math-expr">∀ x, y, z ∈ A, if (x, y) ∈ ℛ and (y, z) ∈ ℛ then (x, z) ∈ ℛ</td>
+                <td class="math-expr">Find a chain (a, b) ∈ ℛ and (b, c) ∈ ℛ with (a, c) ∉ ℛ.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="inset">
+          <p><strong>Crucial rule (p. 111):</strong> Being <em>symmetric</em> and being <em>antisymmetric</em> are <strong>not</strong> opposites. A relation containing only diagonal pairs like {(1, 1), (2, 2)} is <strong>both</strong> symmetric and antisymmetric. A relation like {(1, 3), (3, 1), (2, 3)} is <strong>neither</strong>.</p>
+          <p class="math-expr">
+            <strong>Partial Order</strong> = Reflexive + Antisymmetric + Transitive<br>
+            <strong>Equivalence Relation</strong> = Reflexive + Symmetric + Transitive
+          </p>
+        </div>
+
+        <div class="inset inset--plain">
+          <h3>Worked Benchmark: Example 5.16(a) (p. 112)</h3>
+          <p class="math-expr">Let A = {1, 2, 3, 4} and ℛ₁ = {(1, 2), (2, 1), (2, 3), (3, 2)}.</p>
+          <ul style="margin: var(--space-sm) 0; padding-left: var(--space-lg);">
+            <li class="math-expr"><strong>Not reflexive:</strong> 1 ∈ A, but (1, 1) ∉ ℛ₁.</li>
+            <li class="math-expr"><strong>Symmetric:</strong> (1, 2) ↔ (2, 1) and (2, 3) ↔ (3, 2) are all in ℛ₁.</li>
+            <li class="math-expr"><strong>Not antisymmetric:</strong> (1, 2) ∈ ℛ₁ and (2, 1) ∈ ℛ₁, yet 1 ≠ 2.</li>
+            <li class="math-expr"><strong>Not transitive:</strong> (2, 3) ∈ ℛ₁ and (3, 2) ∈ ℛ₁, yet (2, 2) ∉ ℛ₁.</li>
+          </ul>
+          <p><strong>Conclusion:</strong> ℛ₁ is neither a partial order nor an equivalence relation.</p>
+        </div>
+
+        <div class="matrix-lab" id="matrix-lab-region">
+          <h3>Interactive Relation Matrix Explorer on A = {1, 2, 3, 4}</h3>
+          <p class="caption">Click any ordered pair cell (x, y) to toggle membership in ℛ and observe how the four properties react in real time.</p>
+          <div class="button-row" style="margin-top: var(--space-sm);">
+            <button type="button" class="button button--secondary" onclick="loadLabPreset('ex16a')">Load Ex. 5.16(a)</button>
+            <button type="button" class="button button--secondary" onclick="loadLabPreset('identity')">Load Identity (Both)</button>
+            <button type="button" class="button button--secondary" onclick="loadLabPreset('divides')">Load x ≤ y (Partial Order)</button>
+            <button type="button" class="button button--secondary" onclick="loadLabPreset('clear')">Clear Matrix</button>
+          </div>
+
+          <div class="matrix-lab-grid">
+            <div>
+              <table class="matrix-table" aria-label="Interactive 4 by 4 relation matrix on set A equals 1, 2, 3, 4">
+                <thead>
+                  <tr>
+                    <th scope="col">x \ y</th>
+                    <th scope="col">1</th>
+                    <th scope="col">2</th>
+                    <th scope="col">3</th>
+                    <th scope="col">4</th>
+                  </tr>
+                </thead>
+                <tbody id="lab-matrix-body"></tbody>
+              </table>
+              <p class="caption" style="margin-top: var(--space-xs);">Outlined diagonal cells mark (x, x) pairs.</p>
+            </div>
+
+            <div>
+              <p class="math-expr" id="lab-set-display" style="font-weight: 700;"></p>
+              <div id="lab-diagnostics"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PHASE 2: EXAMPLE 5.16 (b–d) -->
+      <section id="phase-2" aria-labelledby="phase-2-heading">
+        <div class="phase-heading-row">
+          <span class="step-badge" aria-hidden="true">2</span>
+          <div>
+            <h2 id="phase-2-heading">Guided Practice: Example 5.16 (b–d) on Page 113</h2>
+            <p class="caption">Let A = {1, 2, 3, 4}. Determine all four properties, justify failures, and classify each relation.</p>
+          </div>
+        </div>
+
+        <div id="phase-2-problems"></div>
+      </section>
+
+      <!-- PHASE 3: EXERCISE 5.2 (Q1–Q6) -->
+      <section id="phase-3" aria-labelledby="phase-3-heading">
+        <div class="phase-heading-row">
+          <span class="step-badge" aria-hidden="true">3</span>
+          <div>
+            <h2 id="phase-3-heading">Independent Practice: Exercise 5.2 (Questions 1–6) on Pages 114–115</h2>
+            <p class="caption">Translate set-builder conditions into pairs, verify each property, and identify partial orders or equivalence relations.</p>
+          </div>
+        </div>
+
+        <div id="phase-3-problems"></div>
+      </section>
+
+      <!-- PHASE 4: CHECKPOINT QUIZ & UFUTURE SCORE CARD -->
+      <section id="phase-4" aria-labelledby="phase-4-heading">
+        <div class="phase-heading-row">
+          <span class="step-badge" aria-hidden="true">4</span>
+          <div>
+            <h2 id="phase-4-heading">Final Checkpoint Quiz &amp; UFUTURE Completion Score Card</h2>
+            <p class="caption">Enter your student details, complete the 8-item synthesis quiz, and print or download your verified score card for UFUTURE submission.</p>
+          </div>
+        </div>
+
+        <p>
+          Your score card combines your Checkpoint Quiz score with your verified progress across Example 5.16 (b–d) and Exercise 5.2 (Questions 1–6).
+        </p>
+
+        <div id="student-form-wrap">
+          <div class="field-group" id="fg-student-name">
+            <label class="field-label" for="student-name">Student Full Name</label>
+            <span class="field-hint">Enter your name exactly as registered in UFUTURE.</span>
+            <span class="field-error-msg hidden-panel" id="err-student-name">Enter your full name before generating the score card.</span>
+            <input type="text" id="student-name" class="text-input" autocomplete="name" oninput="handleStudentFieldChange()">
+          </div>
+
+          <div class="field-group" id="fg-student-id">
+            <label class="field-label" for="student-id">Student ID</label>
+            <span class="field-hint">Example: 2026123456</span>
+            <span class="field-error-msg hidden-panel" id="err-student-id">Enter your Student ID before generating the score card.</span>
+            <input type="text" id="student-id" class="text-input" oninput="handleStudentFieldChange()">
+          </div>
+
+          <div class="field-group" id="fg-student-group">
+            <label class="field-label" for="student-group">Class Group / Section (optional)</label>
+            <span class="field-hint">Example: CS2402A or MAT210-G1</span>
+            <input type="text" id="student-group" class="text-input" oninput="handleStudentFieldChange()">
+          </div>
+        </div>
+
+        <div id="quiz-questions-wrap"></div>
+
+        <div id="quiz-controls-area">
+          <p id="quiz-validation-msg" class="inline-notice inline-notice--error hidden-panel" role="alert"></p>
+          <div class="button-row">
+            <button type="button" class="button" onclick="gradeCheckpointQuiz()">Grade Checkpoint Quiz &amp; Generate Score Card</button>
+            <button type="button" class="button button--secondary" id="reset-quiz-btn" onclick="resetCheckpointQuiz(this)">Reset Quiz</button>
+          </div>
+        </div>
+
+        <div id="score-card-region" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <aside class="progress-rail" aria-label="Module Progress and Navigation">
+      <div class="rail-title">Module Progress</div>
+
+      <div class="figures-row" style="grid-template-columns: 1fr; margin: 0;">
+        <div class="figure-inset">
+          <div class="figure-label">Verified Problems</div>
+          <div class="figure-value" id="rail-problems-count">0 / 9</div>
+          <div class="figure-desc">Ex. 5.16 (b–d) &amp; Exercise 5.2 (1–6)</div>
+        </div>
+        <div class="figure-inset">
+          <div class="figure-label">Checkpoint Quiz</div>
+          <div class="figure-value" id="rail-quiz-score">Not graded</div>
+          <div class="figure-desc" id="rail-quiz-desc">8 items in Phase 4</div>
+        </div>
+      </div>
+
+      <ul class="summary-list">
+        <li>
+          <span class="summary-key">Phase 2: Ex. 5.16</span>
+          <span class="summary-val" id="rail-p2-status">0 / 3</span>
+        </li>
+        <li>
+          <span class="summary-key">Phase 3: Ex. 5.2</span>
+          <span class="summary-val" id="rail-p3-status">0 / 6</span>
+        </li>
+        <li>
+          <span class="summary-key">Phase 4: Quiz</span>
+          <span class="summary-val" id="rail-p4-status">Pending</span>
+        </li>
+      </ul>
+
+      <nav aria-label="Jump to module phase">
+        <div class="field-label" style="margin-bottom: var(--space-xs);">Jump to Phase</div>
+        <ul class="phase-nav-list">
+          <li><a href="#phase-1">1. Concept &amp; Matrix Lab</a></li>
+          <li><a href="#phase-2">2. Example 5.16 (b–d)</a></li>
+          <li><a href="#phase-3">3. Exercise 5.2 (1–6)</a></li>
+          <li><a href="#phase-4">4. Checkpoint &amp; Score Card</a></li>
+        </ul>
+      </nav>
+
+      <div class="inset" style="margin: 0; padding: var(--space-sm) var(--space-md);">
+        <div class="field-label" style="font-size: 0.9375rem;">UFUTURE Tip</div>
+        <p class="caption" style="margin-top: var(--space-xs);">
+          Complete all self-checks, grade Phase 4, then print to PDF or download your Score Card receipt.
+        </p>
+      </div>
+
+      <button type="button" class="button button--secondary" id="reset-all-btn" onclick="resetAllModuleWork(this)">Reset All Progress</button>
+    </aside>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =========================================================================
+       MAT210 Ch. 5.2 Self-Paced Module Data (Pages 113-115)
+       All strings use backtick literals for safety against apostrophes/quotes.
+    ========================================================================= */
+
+    var PROBLEMS = [
+      {
+        id: `ex16b`,
+        phase: 2,
+        code: `Example 5.16(b)`,
+        pageRef: `Page 113`,
+        setLabel: `A = {1, 2, 3, 4}`,
+        elements: [`1`, `2`, `3`, `4`],
+        relationExpr: `ℛ₂ = {(1, 1), (2, 2), (3, 3), (4, 3)}`,
+        pairs: [[`1`,`1`], [`2`,`2`], [`3`,`3`], [`4`,`3`]],
+        hint: `Inspect the diagonal first: is (4, 4) in ℛ₂? Then examine (4, 3): does (3, 4) also appear? Remember that antisymmetry only fails if BOTH (x, y) and (y, x) appear for x ≠ y.`,
+        expected: {
+          reflexive: `no`,
+          symmetric: `no`,
+          antisymmetric: `yes`,
+          transitive: `yes`,
+          classification: `neither`
+        },
+        justificationPrompt: `Select the accurate justification for the failing property or properties:`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Not reflexive because 4 ∈ A but (4, 4) ∉ ℛ₂; not symmetric because (4, 3) ∈ ℛ₂ but (3, 4) ∉ ℛ₂.`
+          },
+          {
+            id: `j2`,
+            text: `Not antisymmetric because (4, 3) ∈ ℛ₂ and 4 ≠ 3; not transitive because (4, 3) ∈ ℛ₂ and (3, 3) ∈ ℛ₂.`
+          },
+          {
+            id: `j3`,
+            text: `Not symmetric because (3, 3) ∈ ℛ₂, and not transitive because (1, 1) ∈ ℛ₂.`
+          }
+        ],
+        correctJustification: `j1`,
+        solutionPoints: [
+          `Reflexive = No: 4 ∈ A, but (4, 4) ∉ ℛ₂.`,
+          `Symmetric = No: (4, 3) ∈ ℛ₂, but (3, 4) ∉ ℛ₂.`,
+          `Antisymmetric = Yes: The only pairs whose reverse also appears in ℛ₂ are (1, 1), (2, 2), and (3, 3), where x = y. Because (3, 4) ∉ ℛ₂, (4, 3) does not violate antisymmetry.`,
+          `Transitive = Yes: The only non-trivial chain is (4, 3) ∈ ℛ₂ and (3, 3) ∈ ℛ₂ ⇒ (4, 3) ∈ ℛ₂, which holds.`,
+          `Classification = Neither a partial order nor an equivalence relation (fails reflexivity).`
+        ]
+      },
+      {
+        id: `ex16c`,
+        phase: 2,
+        code: `Example 5.16(c)`,
+        pageRef: `Page 113`,
+        setLabel: `A = {1, 2, 3, 4}`,
+        elements: [`1`, `2`, `3`, `4`],
+        relationExpr: `ℛ₃ = {(1, 1), (2, 2), (3, 3), (2, 3), (3, 2), (4, 4)}`,
+        pairs: [[`1`,`1`], [`2`,`2`], [`3`,`3`], [`2`,`3`], [`3`,`2`], [`4`,`4`]],
+        hint: `Check all four diagonal pairs (1,1), (2,2), (3,3), (4,4). Next, check the off-diagonal pair (2, 3) and its mirror (3, 2): what does having both tell you about symmetry, antisymmetry, and transitive chains like (2, 3) followed by (3, 2)?`,
+        expected: {
+          reflexive: `yes`,
+          symmetric: `yes`,
+          antisymmetric: `no`,
+          transitive: `yes`,
+          classification: `equivalence`
+        },
+        justificationPrompt: `Select the accurate justification for the failing property:`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Not transitive because (2, 3) ∈ ℛ₃ and (3, 2) ∈ ℛ₃, yet (2, 2) ∉ ℛ₃.`
+          },
+          {
+            id: `j2`,
+            text: `Not antisymmetric because (2, 3) ∈ ℛ₃ and (3, 2) ∈ ℛ₃, but 2 ≠ 3.`
+          },
+          {
+            id: `j3`,
+            text: `Not reflexive because (1, 2) ∉ ℛ₃.`
+          }
+        ],
+        correctJustification: `j2`,
+        solutionPoints: [
+          `Reflexive = Yes: (1, 1), (2, 2), (3, 3), and (4, 4) are all in ℛ₃.`,
+          `Symmetric = Yes: (2, 3) ∈ ℛ₃ and (3, 2) ∈ ℛ₃; all remaining pairs have x = y.`,
+          `Antisymmetric = No: (2, 3) ∈ ℛ₃ and (3, 2) ∈ ℛ₃, yet 2 ≠ 3.`,
+          `Transitive = Yes: (2, 3) and (3, 2) give (2, 2) ∈ ℛ₃; (3, 2) and (2, 3) give (3, 3) ∈ ℛ₃; chaining with diagonal pairs stays in ℛ₃.`,
+          `Classification = Equivalence relation (reflexive, symmetric, and transitive; blocks are {1}, {2, 3}, {4}).`
+        ]
+      },
+      {
+        id: `ex16d`,
+        phase: 2,
+        code: `Example 5.16(d)`,
+        pageRef: `Page 113`,
+        setLabel: `A = {1, 2, 3, 4}`,
+        elements: [`1`, `2`, `3`, `4`],
+        relationExpr: `ℛ₄ = {(1, 2), (1, 3), (1, 4), (2, 3), (2, 4), (3, 4)}`,
+        pairs: [[`1`,`2`], [`1`,`3`], [`1`,`4`], [`2`,`3`], [`2`,`4`], [`3`,`4`]],
+        hint: `Notice that ℛ₄ is the strict inequality x < y on A. Does any element relate to itself? Are there any mutual pairs (x, y) and (y, x)? Check every two-step chain like (1, 2) and (2, 3).`,
+        expected: {
+          reflexive: `no`,
+          symmetric: `no`,
+          antisymmetric: `yes`,
+          transitive: `yes`,
+          classification: `neither`
+        },
+        justificationPrompt: `Select the accurate justification for the failing properties:`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Not reflexive because 1 ∈ A but (1, 1) ∉ ℛ₄; not symmetric because (1, 2) ∈ ℛ₄ but (2, 1) ∉ ℛ₄.`
+          },
+          {
+            id: `j2`,
+            text: `Not antisymmetric because (1, 2) ∈ ℛ₄ and (2, 3) ∈ ℛ₄.`
+          },
+          {
+            id: `j3`,
+            text: `Not transitive because (1, 2) ∈ ℛ₄ and (2, 4) ∈ ℛ₄, but (4, 1) ∉ ℛ₄.`
+          }
+        ],
+        correctJustification: `j1`,
+        solutionPoints: [
+          `Reflexive = No: 1 ∈ A, but (1, 1) ∉ ℛ₄ (none of the diagonal pairs are present).`,
+          `Symmetric = No: (1, 2) ∈ ℛ₄, but (2, 1) ∉ ℛ₄.`,
+          `Antisymmetric = Yes: There are no pairs with both (x, y) ∈ ℛ₄ and (y, x) ∈ ℛ₄, so antisymmetry holds vacuously.`,
+          `Transitive = Yes: (1, 2) & (2, 3) ⇒ (1, 3) ∈ ℛ₄; (1, 2) & (2, 4) ⇒ (1, 4) ∈ ℛ₄; (1, 3) & (3, 4) ⇒ (1, 4) ∈ ℛ₄; (2, 3) & (3, 4) ⇒ (2, 4) ∈ ℛ₄.`,
+          `Classification = Neither a partial order nor an equivalence relation (fails reflexivity).`
+        ]
+      },
+      {
+        id: `ex2q1`,
+        phase: 3,
+        code: `Exercise 5.2 · Q1`,
+        pageRef: `Page 114`,
+        setLabel: `A = {−2, −1, 0, 1, 2}`,
+        elements: [`−2`, `−1`, `0`, `1`, `2`],
+        relationExpr: `ℛ = {(x, y) | x, y ∈ A, |x| = |y|}`,
+        pairs: [[`−2`,`−2`], [`−2`,`2`], [`−1`,`−1`], [`−1`,`1`], [`0`,`0`], [`1`,`−1`], [`1`,`1`], [`2`,`−2`], [`2`,`2`]],
+        warmup: {
+          prompt: `Warm-up: Select all off-diagonal pairs (where x ≠ y) that satisfy |x| = |y|:`,
+          candidates: [`(−2, 2)`, `(2, −2)`, `(−2, 1)`, `(−1, 1)`, `(1, −1)`, `(0, 1)`],
+          correct: [`(−2, 2)`, `(2, −2)`, `(−1, 1)`, `(1, −1)`]
+        },
+        hint: `Absolute value ignores the minus sign: |−2| = |2| = 2 and |−1| = |1| = 1. That links −2 with 2 and −1 with 1 in both directions!`,
+        expected: {
+          reflexive: `yes`,
+          symmetric: `yes`,
+          antisymmetric: `no`,
+          transitive: `yes`,
+          classification: `equivalence`
+        },
+        justificationPrompt: `Select the accurate justification for the failing property:`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Not symmetric because (−2, 2) ∈ ℛ but |2| ≠ |−2|.`
+          },
+          {
+            id: `j2`,
+            text: `Not antisymmetric because (−2, 2) ∈ ℛ and (2, −2) ∈ ℛ (both have absolute value 2), yet −2 ≠ 2.`
+          },
+          {
+            id: `j3`,
+            text: `Not transitive because (−2, 2) ∈ ℛ and (2, −2) ∈ ℛ, yet (−2, −2) ∉ ℛ.`
+          }
+        ],
+        correctJustification: `j2`,
+        solutionPoints: [
+          `Pairs in ℛ: {(−2, −2), (−2, 2), (−1, −1), (−1, 1), (0, 0), (1, −1), (1, 1), (2, −2), (2, 2)}.`,
+          `Reflexive = Yes: For every x ∈ A, |x| = |x|, so (x, x) ∈ ℛ.`,
+          `Symmetric = Yes: If |x| = |y|, then |y| = |x|, so (y, x) ∈ ℛ.`,
+          `Antisymmetric = No: (−2, 2) ∈ ℛ and (2, −2) ∈ ℛ, but −2 ≠ 2.`,
+          `Transitive = Yes: If |x| = |y| and |y| = |z|, then |x| = |z|, so (x, z) ∈ ℛ.`,
+          `Classification = Equivalence relation (with classes {−2, 2}, {−1, 1}, {0}).`
+        ]
+      },
+      {
+        id: `ex2q2`,
+        phase: 3,
+        code: `Exercise 5.2 · Q2`,
+        pageRef: `Page 114`,
+        setLabel: `A = {1, 2, 3, 4, 5}`,
+        elements: [`1`, `2`, `3`, `4`, `5`],
+        relationExpr: `ℛ = {(x, y) | x, y ∈ A, x = y}`,
+        pairs: [[`1`,`1`], [`2`,`2`], [`3`,`3`], [`4`,`4`], [`5`,`5`]],
+        hint: `This is the equality (identity) relation: {(1,1), (2,2), (3,3), (4,4), (5,5)}. Remember page 111: a relation with only (x, x) pairs can satisfy BOTH symmetry and antisymmetry at the same time!`,
+        expected: {
+          reflexive: `yes`,
+          symmetric: `yes`,
+          antisymmetric: `yes`,
+          transitive: `yes`,
+          classification: `both`
+        },
+        justificationPrompt: `Why do BOTH symmetry and antisymmetry hold simultaneously here?`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Whenever (x, y) ∈ ℛ, we already have x = y, so (y, x) = (x, x) ∈ ℛ (symmetric) and x = y is guaranteed whenever (x, y) and (y, x) are in ℛ (antisymmetric).`
+          },
+          {
+            id: `j2`,
+            text: `Because ℛ contains no pairs at all, both properties hold vacuously.`
+          },
+          {
+            id: `j3`,
+            text: `Antisymmetry fails because (1, 1) ∈ ℛ and (1, 1) ∈ ℛ.`
+          }
+        ],
+        correctJustification: `j1`,
+        solutionPoints: [
+          `Pairs in ℛ: {(1, 1), (2, 2), (3, 3), (4, 4), (5, 5)}.`,
+          `Reflexive = Yes: For every x ∈ A, x = x, so (x, x) ∈ ℛ.`,
+          `Symmetric = Yes: If x = y, then y = x, so (y, x) ∈ ℛ.`,
+          `Antisymmetric = Yes: If (x, y) ∈ ℛ and (y, x) ∈ ℛ, then x = y directly.`,
+          `Transitive = Yes: If x = y and y = z, then x = z, so (x, z) ∈ ℛ.`,
+          `Classification = Both a partial order and an equivalence relation!`
+        ]
+      },
+      {
+        id: `ex2q3`,
+        phase: 3,
+        code: `Exercise 5.2 · Q3`,
+        pageRef: `Page 114`,
+        setLabel: `A = {6, 7, 8, 9, 10}`,
+        elements: [`6`, `7`, `8`, `9`, `10`],
+        relationExpr: `(x, y) ∈ ℛ if and only if x < y`,
+        pairs: [
+          [`6`,`7`], [`6`,`8`], [`6`,`9`], [`6`,`10`],
+          [`7`,`8`], [`7`,`9`], [`7`,`10`],
+          [`8`,`9`], [`8`,`10`],
+          [`9`,`10`]
+        ],
+        hint: `Notice the strict inequality "<" (not "≤"). Is 6 < 6 true? Can both x < y and y < x ever be true at the same time?`,
+        expected: {
+          reflexive: `no`,
+          symmetric: `no`,
+          antisymmetric: `yes`,
+          transitive: `yes`,
+          classification: `neither`
+        },
+        justificationPrompt: `Select the accurate justification for the failing properties:`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Not reflexive because 6 ∈ A but 6 ≮ 6, so (6, 6) ∉ ℛ; not symmetric because (6, 7) ∈ ℛ (6 < 7) while (7, 6) ∉ ℛ (7 ≮ 6).`
+          },
+          {
+            id: `j2`,
+            text: `Not antisymmetric because (6, 7) ∈ ℛ and (6, 8) ∈ ℛ.`
+          },
+          {
+            id: `j3`,
+            text: `Reflexive holds because 6 < 7, so it is a partial order.`
+          }
+        ],
+        correctJustification: `j1`,
+        solutionPoints: [
+          `Reflexive = No: 6 ∈ A, but 6 < 6 is false, so (6, 6) ∉ ℛ.`,
+          `Symmetric = No: (6, 7) ∈ ℛ since 6 < 7, but (7, 6) ∉ ℛ since 7 < 6 is false.`,
+          `Antisymmetric = Yes: There are no pairs with both x < y and y < x, so antisymmetry holds vacuously.`,
+          `Transitive = Yes: If x < y and y < z, then x < z, so (x, z) ∈ ℛ.`,
+          `Classification = Neither a partial order nor an equivalence relation (strict inequality fails reflexivity).`
+        ]
+      },
+      {
+        id: `ex2q4`,
+        phase: 3,
+        code: `Exercise 5.2 · Q4`,
+        pageRef: `Page 115`,
+        setLabel: `A = {1, 2, 3}`,
+        elements: [`1`, `2`, `3`],
+        relationExpr: `ℛ = {(x, y) | x, y ∈ A, 2 divides (x + y)}`,
+        pairs: [[`1`,`1`], [`1`,`3`], [`2`,`2`], [`3`,`1`], [`3`,`3`]],
+        warmup: {
+          prompt: `Warm-up: Select all pairs (x, y) ∈ A × A where x + y is divisible by 2 (even):`,
+          candidates: [`(1, 1)`, `(1, 2)`, `(1, 3)`, `(2, 2)`, `(2, 3)`, `(3, 1)`, `(3, 3)`],
+          correct: [`(1, 1)`, `(1, 3)`, `(2, 2)`, `(3, 1)`, `(3, 3)`]
+        },
+        hint: `"2 divides (x + y)" means x + y is even. Adding an element to itself gives 2x, which is always even. Now test (1, 3) and (3, 1): what happens to antisymmetry?`,
+        expected: {
+          reflexive: `yes`,
+          symmetric: `yes`,
+          antisymmetric: `no`,
+          transitive: `yes`,
+          classification: `equivalence`
+        },
+        justificationPrompt: `Select the accurate justification for the failing property:`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Not reflexive because 1 + 1 = 2 is not divisible by 2.`
+          },
+          {
+            id: `j2`,
+            text: `Not antisymmetric because (1, 3) ∈ ℛ and (3, 1) ∈ ℛ (since 1 + 3 = 4 is even), yet 1 ≠ 3.`
+          },
+          {
+            id: `j3`,
+            text: `Not transitive because (1, 3) ∈ ℛ and (3, 1) ∈ ℛ, yet (1, 1) ∉ ℛ.`
+          }
+        ],
+        correctJustification: `j2`,
+        solutionPoints: [
+          `Pairs in ℛ: {(1, 1), (1, 3), (2, 2), (3, 1), (3, 3)}.`,
+          `Reflexive = Yes: For every x ∈ A, x + x = 2x is divisible by 2, so (1, 1), (2, 2), (3, 3) ∈ ℛ.`,
+          `Symmetric = Yes: If 2 ∣ (x + y), then 2 ∣ (y + x) since addition is commutative.`,
+          `Antisymmetric = No: (1, 3) ∈ ℛ and (3, 1) ∈ ℛ, but 1 ≠ 3.`,
+          `Transitive = Yes: (1, 3) & (3, 1) ⇒ (1, 1) ∈ ℛ; (3, 1) & (1, 3) ⇒ (3, 3) ∈ ℛ; chains with (x, x) stay in ℛ.`,
+          `Classification = Equivalence relation (with classes {1, 3} and {2}).`
+        ]
+      },
+      {
+        id: `ex2q5`,
+        phase: 3,
+        code: `Exercise 5.2 · Q5`,
+        pageRef: `Page 115`,
+        setLabel: `A = {a, b, c, d, e, f}`,
+        elements: [`a`, `b`, `c`, `d`, `e`, `f`],
+        relationExpr: `ℛ = {(a, a), (a, e), (b, b), (c, c), (c, d), (c, f), (d, c), (d, d), (d, f), (e, a), (e, e), (e, f), (f, c), (f, d), (f, f)}`,
+        pairs: [
+          [`a`,`a`], [`a`,`e`], [`b`,`b`],
+          [`c`,`c`], [`c`,`d`], [`c`,`f`],
+          [`d`,`c`], [`d`,`d`], [`d`,`f`],
+          [`e`,`a`], [`e`,`e`], [`e`,`f`],
+          [`f`,`c`], [`f`,`d`], [`f`,`f`]
+        ],
+        hint: `Watch out for (e, f)! Is (f, e) in ℛ? Also trace the two-step chain starting at (a, e) and continuing through (e, f): is (a, f) in ℛ? Open the Matrix Grid below to spot the rogue entry immediately.`,
+        expected: {
+          reflexive: `yes`,
+          symmetric: `no`,
+          antisymmetric: `no`,
+          transitive: `no`,
+          classification: `neither`
+        },
+        justificationPrompt: `Select the accurate justification for all three failing properties:`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Not symmetric because (e, f) ∈ ℛ but (f, e) ∉ ℛ; not antisymmetric because (a, e), (e, a) ∈ ℛ with a ≠ e; not transitive because (a, e), (e, f) ∈ ℛ but (a, f) ∉ ℛ.`
+          },
+          {
+            id: `j2`,
+            text: `Symmetric and transitive both hold; only antisymmetry fails because (c, d), (d, c) ∈ ℛ with c ≠ d.`
+          },
+          {
+            id: `j3`,
+            text: `Not reflexive because (b, e) ∉ ℛ.`
+          }
+        ],
+        correctJustification: `j1`,
+        solutionPoints: [
+          `Reflexive = Yes: (a, a), (b, b), (c, c), (d, d), (e, e), and (f, f) are all present in ℛ.`,
+          `Symmetric = No: (e, f) ∈ ℛ, but (f, e) ∉ ℛ.`,
+          `Antisymmetric = No: (a, e) ∈ ℛ and (e, a) ∈ ℛ, but a ≠ e (similarly for {c, d, f}).`,
+          `Transitive = No: (a, e) ∈ ℛ and (e, f) ∈ ℛ, yet (a, f) ∉ ℛ (also (e, f), (f, c) ∈ ℛ but (e, c) ∉ ℛ).`,
+          `Classification = Neither a partial order nor an equivalence relation.`
+        ]
+      },
+      {
+        id: `ex2q6`,
+        phase: 3,
+        code: `Exercise 5.2 · Q6`,
+        pageRef: `Page 115`,
+        setLabel: `A = {1, 2, 4, 6, 8}`,
+        elements: [`1`, `2`, `4`, `6`, `8`],
+        relationExpr: `a ℛ b if and only if a / b is an integer`,
+        pairs: [
+          [`1`,`1`],
+          [`2`,`1`], [`2`,`2`],
+          [`4`,`1`], [`4`,`2`], [`4`,`4`],
+          [`6`,`1`], [`6`,`2`], [`6`,`6`],
+          [`8`,`1`], [`8`,`2`], [`8`,`4`], [`8`,`8`]
+        ],
+        warmup: {
+          prompt: `Warm-up: Select every ordered pair (a, b) where a / b IS an integer:`,
+          candidates: [`(2, 1)`, `(1, 2)`, `(6, 2)`, `(2, 6)`, `(6, 4)`, `(8, 4)`, `(4, 8)`],
+          correct: [`(2, 1)`, `(6, 2)`, `(8, 4)`]
+        },
+        hint: `Keep the fraction order straight: a / b ∈ ℤ means b divides a (a is a multiple of b). For example, 6 / 2 = 3 ∈ ℤ so (6, 2) ∈ ℛ, whereas 2 / 6 = 1/3 ∉ ℤ so (2, 6) ∉ ℛ. If a / b ∈ ℤ and b / c ∈ ℤ, multiply them: (a/b)·(b/c) = a/c.`,
+        expected: {
+          reflexive: `yes`,
+          symmetric: `no`,
+          antisymmetric: `yes`,
+          transitive: `yes`,
+          classification: `partial`
+        },
+        justificationPrompt: `Select the accurate justification for the failing property:`,
+        justificationOptions: [
+          {
+            id: `j1`,
+            text: `Not symmetric because (2, 1) ∈ ℛ (since 2/1 = 2 ∈ ℤ), but (1, 2) ∉ ℛ (since 1/2 = 0.5 ∉ ℤ).`
+          },
+          {
+            id: `j2`,
+            text: `Not transitive because (8, 4) ∈ ℛ and (4, 2) ∈ ℛ, yet 8/2 ∉ ℤ.`
+          },
+          {
+            id: `j3`,
+            text: `Not antisymmetric because (6, 2) ∈ ℛ and (4, 2) ∈ ℛ.`
+          }
+        ],
+        correctJustification: `j1`,
+        solutionPoints: [
+          `Reflexive = Yes: For every a ∈ A, a / a = 1 ∈ ℤ, so (a, a) ∈ ℛ.`,
+          `Symmetric = No: (2, 1) ∈ ℛ because 2/1 = 2 ∈ ℤ, but (1, 2) ∉ ℛ because 1/2 ∉ ℤ.`,
+          `Antisymmetric = Yes: On positive integers A, if a/b ∈ ℤ and b/a ∈ ℤ, then a ≥ b and b ≥ a, forcing a = b.`,
+          `Transitive = Yes: If a/b = k ∈ ℤ and b/c = m ∈ ℤ, then a/c = k·m ∈ ℤ, so (a, c) ∈ ℛ.`,
+          `Classification = Partial order (reflexive, antisymmetric, and transitive).`
+        ]
+      }
+    ];
+
+    var QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        prompt: `In Example 5.16(b), A = {1, 2, 3, 4} and ℛ₂ = {(1, 1), (2, 2), (3, 3), (4, 3)}. Which statement correctly justifies why ℛ₂ is NOT reflexive?`,
+        options: [
+          { id: `a`, text: `4 ∈ A, but (4, 4) ∉ ℛ₂.` },
+          { id: `b`, text: `(4, 3) ∈ ℛ₂, but (3, 4) ∉ ℛ₂.` },
+          { id: `c`, text: `(4, 3) ∈ ℛ₂ with 4 ≠ 3.` },
+          { id: `d`, text: `(1, 2) ∉ ℛ₂.` }
+        ],
+        correct: `a`,
+        explain: `Reflexivity requires (x, x) ∈ ℛ₂ for every x ∈ A. Missing (4, 4) makes ℛ₂ non-reflexive.`
+      },
+      {
+        id: `q2`,
+        prompt: `In Example 5.16(b), ℛ₂ = {(1, 1), (2, 2), (3, 3), (4, 3)} contains (4, 3) with 4 ≠ 3. Why is ℛ₂ still antisymmetric?`,
+        options: [
+          { id: `a`, text: `Because 4 is greater than 3.` },
+          { id: `b`, text: `Because (3, 4) ∉ ℛ₂, so there are no distinct elements x ≠ y with both (x, y) ∈ ℛ₂ and (y, x) ∈ ℛ₂.` },
+          { id: `c`, text: `Because every non-symmetric relation is automatically antisymmetric.` },
+          { id: `d`, text: `Because (3, 3) ∈ ℛ₂ cancels out (4, 3).` }
+        ],
+        correct: `b`,
+        explain: `Antisymmetry fails only when BOTH (x, y) and (y, x) belong to ℛ for x ≠ y. Since (3, 4) ∉ ℛ₂, (4, 3) does not violate antisymmetry.`
+      },
+      {
+        id: `q3`,
+        prompt: `In Exercise 5.2 Q2, ℛ = {(x, y) | x, y ∈ A, x = y} on A = {1, 2, 3, 4, 5}. How is ℛ classified?`,
+        options: [
+          { id: `a`, text: `Equivalence relation only` },
+          { id: `b`, text: `Partial order only` },
+          { id: `c`, text: `Both a partial order and an equivalence relation` },
+          { id: `d`, text: `Neither a partial order nor an equivalence relation` }
+        ],
+        correct: `c`,
+        explain: `The identity relation (x = y) is reflexive, symmetric, antisymmetric, and transitive, so it satisfies both Definition 5.7 and Definition 5.8.`
+      },
+      {
+        id: `q4`,
+        prompt: `In Exercise 5.2 Q3, (x, y) ∈ ℛ ⇔ x < y on A = {6, 7, 8, 9, 10}. It is antisymmetric and transitive. Why is it NOT a partial order?`,
+        options: [
+          { id: `a`, text: `It fails symmetry because (6, 7) ∈ ℛ but (7, 6) ∉ ℛ.` },
+          { id: `b`, text: `It fails reflexivity because (6, 6) ∉ ℛ (6 ≮ 6).` },
+          { id: `c`, text: `It fails transitivity because (6, 7) and (7, 8) are in ℛ.` },
+          { id: `d`, text: `It is a partial order; every antisymmetric transitive relation is one.` }
+        ],
+        correct: `b`,
+        explain: `Definition 5.7 requires a partial order to be reflexive, antisymmetric, and transitive. Strict "<" fails reflexivity.`
+      },
+      {
+        id: `q5`,
+        prompt: `In Exercise 5.2 Q5 on A = {a, b, c, d, e, f}, the pair (e, f) ∈ ℛ causes which pair of properties to fail?`,
+        options: [
+          { id: `a`, text: `Reflexive and Antisymmetric` },
+          { id: `b`, text: `Symmetric (missing (f, e)) and Transitive (missing (a, f) from (a, e) and (e, f))` },
+          { id: `c`, text: `Only Symmetric; transitivity still holds` },
+          { id: `d`, text: `Only Reflexive` }
+        ],
+        correct: `b`,
+        explain: `(e, f) ∈ ℛ without (f, e) breaks symmetry, and chaining (a, e) ∈ ℛ with (e, f) ∈ ℛ requires (a, f) ∈ ℛ, which is missing.`
+      },
+      {
+        id: `q6`,
+        prompt: `In Exercise 5.2 Q6 on A = {1, 2, 4, 6, 8}, a ℛ b if and only if a / b is an integer. Which ordered pair belongs to ℛ?`,
+        options: [
+          { id: `a`, text: `(2, 6)` },
+          { id: `b`, text: `(6, 4)` },
+          { id: `c`, text: `(6, 2)` },
+          { id: `d`, text: `(4, 8)` }
+        ],
+        correct: `c`,
+        explain: `6 / 2 = 3 ∈ ℤ, so (6, 2) ∈ ℛ. For (2, 6), 2/6 = 1/3 ∉ ℤ; for (6, 4), 6/4 = 1.5 ∉ ℤ; for (4, 8), 4/8 = 0.5 ∉ ℤ.`
+      },
+      {
+        id: `q7`,
+        prompt: `In Exercise 5.2 Q4, ℛ = {(x, y) | x, y ∈ A, 2 divides (x + y)} on A = {1, 2, 3}. What is the classification of ℛ and its equivalence classes?`,
+        options: [
+          { id: `a`, text: `Equivalence relation with classes {1, 3} and {2}` },
+          { id: `b`, text: `Partial order with classes {1, 2} and {3}` },
+          { id: `c`, text: `Neither, because (1, 3) and (3, 1) violate antisymmetry` },
+          { id: `d`, text: `Equivalence relation with classes {1}, {2}, {3}` }
+        ],
+        correct: `a`,
+        explain: `Because 1 + 3 = 4 is even, 1 and 3 belong to the same equivalence class {1, 3}, while 2 forms {2}.`
+      },
+      {
+        id: `q8`,
+        prompt: `In Exercise 5.2 Q1, ℛ = {(x, y) | x, y ∈ A, |x| = |y|} on A = {−2, −1, 0, 1, 2}. Which counterexample proves ℛ is NOT antisymmetric?`,
+        options: [
+          { id: `a`, text: `(0, 0) ∈ ℛ` },
+          { id: `b`, text: `(−2, 1) ∈ ℛ and (1, −2) ∈ ℛ, but −2 ≠ 1` },
+          { id: `c`, text: `(−2, 2) ∈ ℛ and (2, −2) ∈ ℛ, but −2 ≠ 2` },
+          { id: `d`, text: `(−2, 2) ∈ ℛ, but (2, −2) ∉ ℛ` }
+        ],
+        correct: `c`,
+        explain: `Both (−2, 2) and (2, −2) are in ℛ because |−2| = |2| = 2, yet −2 ≠ 2.`
+      }
+    ];
+
+    /* =========================================================================
+       Application State (persisted via window.notebookAppApi when available)
+    ========================================================================= */
+    var DEFAULT_STATE = {
+      labMatrix: [
+        [false, true, false, false],
+        [true, false, true, false],
+        [false, true, false, false],
+        [false, false, false, false]
+      ],
+      problemAnswers: {},
+      problemChecked: {},
+      problemMatricesOpen: {},
+      studentName: ``,
+      studentId: ``,
+      studentGroup: ``,
+      quizAnswers: {},
+      quizResult: null
+    };
+
+    var appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    function cloneState(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        /* Fail gracefully in standalone embeds */
+      }
+    }
+
+    function ensureProblemEntry(probId) {
+      if (!appState.problemAnswers[probId]) {
+        appState.problemAnswers[probId] = {
+          reflexive: ``,
+          symmetric: ``,
+          antisymmetric: ``,
+          transitive: ``,
+          justification: ``,
+          classification: ``,
+          warmup: []
+        };
+      }
+      return appState.problemAnswers[probId];
+    }
+
+    /* =========================================================================
+       Phase 1: Interactive 4x4 Relation Matrix Lab
+    ========================================================================= */
+    function loadLabPreset(preset) {
+      var presets = {
+        ex16a: [
+          [false, true, false, false],
+          [true, false, true, false],
+          [false, true, false, false],
+          [false, false, false, false]
+        ],
+        identity: [
+          [true, false, false, false],
+          [false, true, false, false],
+          [false, false, true, false],
+          [false, false, false, true]
+        ],
+        divides: [
+          [true, true, true, true],
+          [false, true, true, true],
+          [false, false, true, true],
+          [false, false, false, true]
+        ],
+        clear: [
+          [false, false, false, false],
+          [false, false, false, false],
+          [false, false, false, false],
+          [false, false, false, false]
+        ]
+      };
+      if (presets[preset]) {
+        appState.labMatrix = cloneState(presets[preset]);
+        renderMatrixLab();
+        persistState();
+      }
+    }
+
+    function toggleLabCell(r, c) {
+      if (!appState.labMatrix[r]) return;
+      appState.labMatrix[r][c] = !appState.labMatrix[r][c];
+      renderMatrixLab();
+      persistState();
+    }
+
+    function analyze4x4Matrix(m) {
+      var elems = [`1`, `2`, `3`, `4`];
+      var pairsList = [];
+      var i, j, k;
+      for (i = 0; i < 4; i++) {
+        for (j = 0; j < 4; j++) {
+          if (m[i][j]) pairsList.push(`(${elems[i]}, ${elems[j]})`);
+        }
+      }
+
+      var refFail = null;
+      for (i = 0; i < 4; i++) {
+        if (!m[i][i]) {
+          refFail = `${elems[i]} ∈ A, but (${elems[i]}, ${elems[i]}) ∉ ℛ`;
+          break;
+        }
+      }
+
+      var symFail = null;
+      for (i = 0; i < 4 && !symFail; i++) {
+        for (j = 0; j < 4; j++) {
+          if (m[i][j] && !m[j][i]) {
+            symFail = `(${elems[i]}, ${elems[j]}) ∈ ℛ, but (${elems[j]}, ${elems[i]}) ∉ ℛ`;
+            break;
+          }
+        }
+      }
+
+      var antiFail = null;
+      for (i = 0; i < 4 && !antiFail; i++) {
+        for (j = 0; j < 4; j++) {
+          if (i !== j && m[i][j] && m[j][i]) {
+            antiFail = `(${elems[i]}, ${elems[j]}) ∈ ℛ and (${elems[j]}, ${elems[i]}) ∈ ℛ, but ${elems[i]} ≠ ${elems[j]}`;
+            break;
+          }
+        }
+      }
+
+      var transFail = null;
+      for (i = 0; i < 4 && !transFail; i++) {
+        for (j = 0; j < 4 && !transFail; j++) {
+          if (m[i][j]) {
+            for (k = 0; k < 4; k++) {
+              if (m[j][k] && !m[i][k]) {
+                transFail = `(${elems[i]}, ${elems[j]}) ∈ ℛ and (${elems[j]}, ${elems[k]}) ∈ ℛ, but (${elems[i]}, ${elems[k]}) ∉ ℛ`;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      var isRef = !refFail;
+      var isSym = !symFail;
+      var isAnti = !antiFail;
+      var isTrans = !transFail;
+      var isPO = isRef && isAnti && isTrans;
+      var isEq = isRef && isSym && isTrans;
+
+      var classLabel = `Neither a partial order nor an equivalence relation`;
+      if (isPO && isEq) classLabel = `Both a partial order and an equivalence relation`;
+      else if (isPO) classLabel = `Partial order`;
+      else if (isEq) classLabel = `Equivalence relation`;
+
+      return {
+        pairsList: pairsList,
+        isRef: isRef,
+        refFail: refFail,
+        isSym: isSym,
+        symFail: symFail,
+        isAnti: isAnti,
+        antiFail: antiFail,
+        isTrans: isTrans,
+        transFail: transFail,
+        classLabel: classLabel,
+        isPO: isPO,
+        isEq: isEq
+      };
+    }
+
+    function renderMatrixLab() {
+      var tbody = document.getElementById(`lab-matrix-body`);
+      var setDisplay = document.getElementById(`lab-set-display`);
+      var diagEl = document.getElementById(`lab-diagnostics`);
+      if (!tbody || !setDisplay || !diagEl) return;
+
+      var elems = [`1`, `2`, `3`, `4`];
+      var html = ``;
+      for (var r = 0; r < 4; r++) {
+        html += `<tr><th scope="row">${elems[r]}</th>`;
+        for (var c = 0; c < 4; c++) {
+          var active = !!(appState.labMatrix[r] && appState.labMatrix[r][c]);
+          var diagClass = r === c ? ` is-diagonal` : ``;
+          html += `<td><button type="button" class="matrix-cell-btn${diagClass}" aria-pressed="${active}" aria-label="Pair (${elems[r]}, ${elems[c]})" onclick="toggleLabCell(${r}, ${c})">${active ? `1` : `0`}</button></td>`;
+        }
+        html += `</tr>`;
+      }
+      tbody.innerHTML = html;
+
+      var res = analyze4x4Matrix(appState.labMatrix);
+      setDisplay.textContent = res.pairsList.length > 0
+        ? `ℛ = {${res.pairsList.join(`, `)}}`
+        : `ℛ = ∅ (empty relation)`;
+
+      var badgeTag = res.isPO || res.isEq ? `status-tag--done` : ``;
+      diagEl.innerHTML = `
+        <table class="ruled-table">
+          <thead>
+            <tr>
+              <th scope="col">Property</th>
+              <th scope="col">Holds?</th>
+              <th scope="col">Evidence / Counterexample</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Reflexive</th>
+              <td><span class="status-tag ${res.isRef ? `status-tag--done` : `status-tag--error`}">${res.isRef ? `Yes` : `No`}</span></td>
+              <td class="math-expr">${res.isRef ? `All diagonal pairs (x, x) ∈ ℛ.` : res.refFail}</td>
+            </tr>
+            <tr>
+              <th scope="row">Symmetric</th>
+              <td><span class="status-tag ${res.isSym ? `status-tag--done` : `status-tag--error`}">${res.isSym ? `Yes` : `No`}</span></td>
+              <td class="math-expr">${res.isSym ? `Every (x, y) ∈ ℛ has its mirror (y, x) ∈ ℛ.` : res.symFail}</td>
+            </tr>
+            <tr>
+              <th scope="row">Antisymmetric</th>
+              <td><span class="status-tag ${res.isAnti ? `status-tag--done` : `status-tag--error`}">${res.isAnti ? `Yes` : `No`}</span></td>
+              <td class="math-expr">${res.isAnti ? `No distinct x ≠ y have both (x, y) and (y, x) in ℛ.` : res.antiFail}</td>
+            </tr>
+            <tr>
+              <th scope="row">Transitive</th>
+              <td><span class="status-tag ${res.isTrans ? `status-tag--done` : `status-tag--error`}">${res.isTrans ? `Yes` : `No`}</span></td>
+              <td class="math-expr">${res.isTrans ? `All two-step chains (x, y), (y, z) connect to (x, z).` : res.transFail}</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="inset" style="margin-top: var(--space-sm); margin-bottom: 0;">
+          <span class="status-tag ${badgeTag}">Classification</span>
+          <p style="margin-top: var(--space-xs); font-weight: 700;">${res.classLabel}</p>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       Phase 2 & 3: Problem Workbenches
+    ========================================================================= */
+    function buildStaticMatrixHtml(prob) {
+      var pairSet = {};
+      for (var p = 0; p < prob.pairs.length; p++) {
+        pairSet[prob.pairs[p][0] + `|` + prob.pairs[p][1]] = true;
+      }
+      var html = `<div class="table-scroll"><table class="matrix-static-table" aria-label="Relation matrix for ${prob.code}"><thead><tr><th scope="col">x \\ y</th>`;
+      for (var c = 0; c < prob.elements.length; c++) {
+        html += `<th scope="col">${prob.elements[c]}</th>`;
+      }
+      html += `</tr></thead><tbody>`;
+      for (var r = 0; r < prob.elements.length; r++) {
+        var rowEl = prob.elements[r];
+        html += `<tr><th scope="row">${rowEl}</th>`;
+        for (var c2 = 0; c2 < prob.elements.length; c2++) {
+          var colEl = prob.elements[c2];
+          var inRel = !!pairSet[rowEl + `|` + colEl];
+          var cls = inRel ? `cell-in` : ``;
+          html += `<td class="${cls}">${inRel ? `(${rowEl}, ${colEl})` : `·`}</td>`;
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table></div>`;
+      return html;
+    }
+
+    function getProblemById(probId) {
+      for (var i = 0; i < PROBLEMS.length; i++) {
+        if (PROBLEMS[i].id === probId) return PROBLEMS[i];
+      }
+      return null;
+    }
+
+    function setProblemProp(probId, propName, val) {
+      var entry = ensureProblemEntry(probId);
+      entry[propName] = val;
+      persistState();
+    }
+
+    function toggleWarmupChip(probId, candidate) {
+      var entry = ensureProblemEntry(probId);
+      var idx = entry.warmup.indexOf(candidate);
+      if (idx === -1) entry.warmup.push(candidate);
+      else entry.warmup.splice(idx, 1);
+
+      var btn = document.querySelector(`[data-warmup-id="${probId}"][data-candidate="${candidate}"]`);
+      if (btn) {
+        btn.setAttribute(`aria-pressed`, idx === -1 ? `true` : `false`);
+      }
+      persistState();
+    }
+
+    function checkWarmup(probId) {
+      var prob = getProblemById(probId);
+      var feedbackEl = document.getElementById(`warmup-fb-${probId}`);
+      if (!prob || !prob.warmup || !feedbackEl) return;
+
+      var entry = ensureProblemEntry(probId);
+      var selected = entry.warmup.slice().sort();
+      var target = prob.warmup.correct.slice().sort();
+      var ok = selected.length === target.length && selected.every(function(v, idx) { return v === target[idx]; });
+
+      feedbackEl.className = `inline-notice ${ok ? `inline-notice--ok` : `inline-notice--error`}`;
+      feedbackEl.textContent = ok
+        ? `Correct — all ${target.length} target pairs identified.`
+        : `Not quite (${selected.length} selected; expected ${target.length}). Re-check the condition in ${prob.relationExpr}.`;
+    }
+
+    function toggleProblemMatrix(probId) {
+      appState.problemMatricesOpen[probId] = !appState.problemMatricesOpen[probId];
+      var wrap = document.getElementById(`matrix-wrap-${probId}`);
+      var btn = document.getElementById(`matrix-btn-${probId}`);
+      if (wrap) {
+        wrap.classList.toggle(`hidden-panel`, !appState.problemMatricesOpen[probId]);
+      }
+      if (btn) {
+        btn.textContent = appState.problemMatricesOpen[probId] ? `Hide Matrix Grid` : `View Matrix Grid`;
+      }
+      persistState();
+    }
+
+    function checkProblem(probId) {
+      var prob = getProblemById(probId);
+      if (!prob) return;
+      var entry = ensureProblemEntry(probId);
+
+      var missing = [];
+      if (!entry.reflexive) missing.push(`Reflexive`);
+      if (!entry.symmetric) missing.push(`Symmetric`);
+      if (!entry.antisymmetric) missing.push(`Antisymmetric`);
+      if (!entry.transitive) missing.push(`Transitive`);
+      if (!entry.justification) missing.push(`Justification`);
+      if (!entry.classification) missing.push(`Classification`);
+
+      var fbEl = document.getElementById(`fb-${probId}`);
+      if (!fbEl) return;
+
+      if (missing.length > 0) {
+        fbEl.className = `feedback-panel feedback-panel--error`;
+        fbEl.innerHTML = `<div class="feedback-title">Incomplete selection</div><p>Please select an answer for: <strong>${missing.join(`, `)}</strong> before checking your work.</p>`;
+        return;
+      }
+
+      var checks = [
+        { label: `Reflexive`, got: entry.reflexive, want: prob.expected.reflexive },
+        { label: `Symmetric`, got: entry.symmetric, want: prob.expected.symmetric },
+        { label: `Antisymmetric`, got: entry.antisymmetric, want: prob.expected.antisymmetric },
+        { label: `Transitive`, got: entry.transitive, want: prob.expected.transitive },
+        { label: `Justification`, got: entry.justification, want: prob.correctJustification },
+        { label: `Classification`, got: entry.classification, want: prob.expected.classification }
+      ];
+
+      var wrong = checks.filter(function(c) { return c.got !== c.want; });
+      var allCorrect = wrong.length === 0;
+
+      appState.problemChecked[probId] = {
+        checked: true,
+        passed: allCorrect,
+        score: checks.length - wrong.length,
+        total: checks.length
+      };
+
+      renderProblemFeedback(probId);
+      updateProgressRail();
+      persistState();
+    }
+
+    function renderProblemFeedback(probId) {
+      var prob = getProblemById(probId);
+      var fbEl = document.getElementById(`fb-${probId}`);
+      var statusEl = document.getElementById(`status-${probId}`);
+      if (!prob || !fbEl) return;
+
+      var statusObj = appState.problemChecked[probId];
+      if (!statusObj || !statusObj.checked) {
+        fbEl.className = `hidden-panel`;
+        fbEl.innerHTML = ``;
+        if (statusEl) {
+          statusEl.className = `status-tag`;
+          statusEl.textContent = `Not checked`;
+        }
+        return;
+      }
+
+      var entry = ensureProblemEntry(probId);
+      var checks = [
+        { label: `Reflexive`, ok: entry.reflexive === prob.expected.reflexive },
+        { label: `Symmetric`, ok: entry.symmetric === prob.expected.symmetric },
+        { label: `Antisymmetric`, ok: entry.antisymmetric === prob.expected.antisymmetric },
+        { label: `Transitive`, ok: entry.transitive === prob.expected.transitive },
+        { label: `Justification`, ok: entry.justification === prob.correctJustification },
+        { label: `Classification`, ok: entry.classification === prob.expected.classification }
+      ];
+
+      if (statusEl) {
+        statusEl.className = statusObj.passed ? `status-tag status-tag--done` : `status-tag status-tag--warn`;
+        statusEl.textContent = statusObj.passed ? `Verified (6 / 6)` : `Needs Review (${statusObj.score} / 6)`;
+      }
+
+      var wrongItems = checks.filter(function(c) { return !c.ok; }).map(function(c) { return c.label; });
+      if (statusObj.passed) {
+        fbEl.className = `feedback-panel feedback-panel--pass`;
+        fbEl.innerHTML = `
+          <div class="feedback-title">All 6 parts verified for ${prob.code}</div>
+          <p>Your property checks, failure justification, and classification match the MAT210 solution.</p>
+        `;
+      } else {
+        fbEl.className = `feedback-panel feedback-panel--error`;
+        fbEl.innerHTML = `
+          <div class="feedback-title">${statusObj.score} of 6 items correct — review: ${wrongItems.join(`, `)}</div>
+          <p>Use the hint or Matrix Grid above to re-check ${wrongItems.join(`, `)}, then click <strong>Check My Work</strong> again.</p>
+        `;
+      }
+    }
+
+    function toggleWorkedSolution(probId) {
+      var solEl = document.getElementById(`sol-${probId}`);
+      var btn = document.getElementById(`sol-btn-${probId}`);
+      if (!solEl) return;
+      var willShow = solEl.classList.contains(`hidden-panel`);
+      solEl.classList.toggle(`hidden-panel`, !willShow);
+      if (btn) btn.textContent = willShow ? `Hide Worked Solution` : `Show Worked Solution`;
+    }
+
+    function resetProblem(probId) {
+      delete appState.problemAnswers[probId];
+      delete appState.problemChecked[probId];
+      renderProblemsPhase(2);
+      renderProblemsPhase(3);
+      updateProgressRail();
+      persistState();
+    }
+
+    function renderProblemsPhase(phaseNum) {
+      var containerId = phaseNum === 2 ? `phase-2-problems` : `phase-3-problems`;
+      var container = document.getElementById(containerId);
+      if (!container) return;
+
+      var items = PROBLEMS.filter(function(p) { return p.phase === phaseNum; });
+      var html = ``;
+
+      for (var idx = 0; idx < items.length; idx++) {
+        var prob = items[idx];
+        var entry = ensureProblemEntry(prob.id);
+        var matrixOpen = !!appState.problemMatricesOpen[prob.id];
+
+        html += `
+          <article class="problem-card" id="card-${prob.id}">
+            <div class="problem-header">
+              <h3 class="problem-title">${prob.code} <span class="caption" style="font-weight: 400;">(${prob.pageRef})</span></h3>
+              <span class="status-tag" id="status-${prob.id}">Not checked</span>
+            </div>
+
+            <div class="math-block">
+              <div><strong>Set:</strong> <span class="math-expr">${prob.setLabel}</span></div>
+              <div style="margin-top: var(--space-xs);"><strong>Relation:</strong> <span class="math-expr">${prob.relationExpr}</span></div>
+            </div>
+        `;
+
+        if (prob.warmup) {
+          html += `
+            <div style="margin: var(--space-md) 0;">
+              <div class="field-label">${prob.warmup.prompt}</div>
+              <div class="pair-picker-grid">
+          `;
+          for (var w = 0; w < prob.warmup.candidates.length; w++) {
+            var cand = prob.warmup.candidates[w];
+            var pressed = entry.warmup.indexOf(cand) !== -1;
+            html += `<button type="button" class="pair-chip" data-warmup-id="${prob.id}" data-candidate="${cand}" aria-pressed="${pressed}" onclick="toggleWarmupChip('${prob.id}', '${cand}')">${cand}</button>`;
+          }
+          html += `
+              </div>
+              <button type="button" class="button button--secondary" onclick="checkWarmup('${prob.id}')">Verify Selected Pairs</button>
+              <p id="warmup-fb-${prob.id}" class="inline-notice" aria-live="polite"></p>
+            </div>
+          `;
+        }
+
+        html += `
+            <div class="button-row" style="margin-top: var(--space-sm);">
+              <button type="button" class="button button--secondary" id="matrix-btn-${prob.id}" onclick="toggleProblemMatrix('${prob.id}')">${matrixOpen ? `Hide Matrix Grid` : `View Matrix Grid`}</button>
+            </div>
+            <div id="matrix-wrap-${prob.id}" class="${matrixOpen ? `` : `hidden-panel`}">
+              ${buildStaticMatrixHtml(prob)}
+            </div>
+
+            <details class="hint-drawer">
+              <summary>Expand step-by-step hint for ${prob.code}</summary>
+              <p>${prob.hint}</p>
+            </details>
+
+            <div class="prop-grid">
+              ${renderYesNoFieldset(prob.id, `reflexive`, `1. Is ℛ reflexive?`, entry.reflexive)}
+              ${renderYesNoFieldset(prob.id, `symmetric`, `2. Is ℛ symmetric?`, entry.symmetric)}
+              ${renderYesNoFieldset(prob.id, `antisymmetric`, `3. Is ℛ antisymmetric?`, entry.antisymmetric)}
+              ${renderYesNoFieldset(prob.id, `transitive`, `4. Is ℛ transitive?`, entry.transitive)}
+            </div>
+
+            <fieldset class="prop-fieldset" style="margin-top: var(--space-md);">
+              <legend>5. ${prob.justificationPrompt}</legend>
+              <div class="choice-stack">
+        `;
+
+        for (var j = 0; j < prob.justificationOptions.length; j++) {
+          var opt = prob.justificationOptions[j];
+          var jChecked = entry.justification === opt.id ? `checked` : ``;
+          html += `
+            <label class="choice-label">
+              <input type="radio" name="${prob.id}-just" value="${opt.id}" ${jChecked} onchange="setProblemProp('${prob.id}', 'justification', '${opt.id}')">
+              <span class="math-expr">${opt.text}</span>
+            </label>
+          `;
+        }
+
+        html += `
+              </div>
+            </fieldset>
+
+            <fieldset class="prop-fieldset" style="margin-top: var(--space-md);">
+              <legend>6. Hence, how is ℛ classified?</legend>
+              <div class="radio-row">
+                ${renderClassRadio(prob.id, `partial`, `Partial order only`, entry.classification)}
+                ${renderClassRadio(prob.id, `equivalence`, `Equivalence relation only`, entry.classification)}
+                ${renderClassRadio(prob.id, `both`, `Both partial order & equivalence`, entry.classification)}
+                ${renderClassRadio(prob.id, `neither`, `Neither`, entry.classification)}
+              </div>
+            </fieldset>
+
+            <div class="button-row">
+              <button type="button" class="button" onclick="checkProblem('${prob.id}')">Check My Work</button>
+              <button type="button" class="button button--secondary" id="sol-btn-${prob.id}" onclick="toggleWorkedSolution('${prob.id}')">Show Worked Solution</button>
+              <button type="button" class="button button--secondary" onclick="resetProblem('${prob.id}')">Clear</button>
+            </div>
+
+            <div id="fb-${prob.id}" class="hidden-panel" aria-live="polite"></div>
+
+            <div id="sol-${prob.id}" class="inset hidden-panel" style="margin-top: var(--space-md);">
+              <div class="field-label">Worked Solution — ${prob.code}</div>
+              <ul style="margin: var(--space-xs) 0 0 0; padding-left: var(--space-lg);">
+                ${prob.solutionPoints.map(function(pt) { return `<li class="math-expr" style="margin-bottom: var(--space-xs);">${pt}</li>`; }).join(``)}
+              </ul>
+            </div>
+          </article>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      for (var k = 0; k < items.length; k++) {
+        renderProblemFeedback(items[k].id);
+      }
+    }
+
+    function renderYesNoFieldset(probId, propKey, legendText, currentVal) {
+      var yesChk = currentVal === `yes` ? `checked` : ``;
+      var noChk = currentVal === `no` ? `checked` : ``;
+      return `
+        <fieldset class="prop-fieldset">
+          <legend>${legendText}</legend>
+          <div class="radio-row">
+            <label class="choice-label">
+              <input type="radio" name="${probId}-${propKey}" value="yes" ${yesChk} onchange="setProblemProp('${probId}', '${propKey}', 'yes')">
+              <span>Yes</span>
+            </label>
+            <label class="choice-label">
+              <input type="radio" name="${probId}-${propKey}" value="no" ${noChk} onchange="setProblemProp('${probId}', '${propKey}', 'no')">
+              <span>No</span>
+            </label>
+          </div>
+        </fieldset>
+      `;
+    }
+
+    function renderClassRadio(probId, val, label, currentVal) {
+      var chk = currentVal === val ? `checked` : ``;
+      return `
+        <label class="choice-label">
+          <input type="radio" name="${probId}-class" value="${val}" ${chk} onchange="setProblemProp('${probId}', 'classification', '${val}')">
+          <span>${label}</span>
+        </label>
+      `;
+    }
+
+    /* =========================================================================
+       Phase 4: Checkpoint Quiz & UFUTURE Completion Score Card
+    ========================================================================= */
+    function handleStudentFieldChange() {
+      var nameEl = document.getElementById(`student-name`);
+      var idEl = document.getElementById(`student-id`);
+      var groupEl = document.getElementById(`student-group`);
+
+      if (nameEl) appState.studentName = nameEl.value;
+      if (idEl) appState.studentId = idEl.value;
+      if (groupEl) appState.studentGroup = groupEl.value;
+
+      clearStudentValidationErrors();
+      persistState();
+    }
+
+    function clearStudentValidationErrors() {
+      var fgName = document.getElementById(`fg-student-name`);
+      var errName = document.getElementById(`err-student-name`);
+      var fgId = document.getElementById(`fg-student-id`);
+      var errId = document.getElementById(`err-student-id`);
+      var qMsg = document.getElementById(`quiz-validation-msg`);
+
+      if (fgName) fgName.classList.remove(`field-group--error`);
+      if (errName) errName.classList.add(`hidden-panel`);
+      if (fgId) fgId.classList.remove(`field-group--error`);
+      if (errId) errId.classList.add(`hidden-panel`);
+      if (qMsg) qMsg.classList.add(`hidden-panel`);
+    }
+
+    function setQuizAnswer(qId, optId) {
+      appState.quizAnswers[qId] = optId;
+      var qMsg = document.getElementById(`quiz-validation-msg`);
+      if (qMsg) qMsg.classList.add(`hidden-panel`);
+      persistState();
+    }
+
+    function renderQuizQuestions() {
+      var wrap = document.getElementById(`quiz-questions-wrap`);
+      if (!wrap) return;
+
+      var html = ``;
+      for (var i = 0; i < QUIZ_QUESTIONS.length; i++) {
+        var q = QUIZ_QUESTIONS[i];
+        var selected = appState.quizAnswers[q.id] || ``;
+        html += `
+          <div class="quiz-item" id="quiz-item-${q.id}">
+            <div class="quiz-item-num">Checkpoint Question ${i + 1} of ${QUIZ_QUESTIONS.length}</div>
+            <fieldset class="prop-fieldset" style="border-top: 0; padding-top: 0;">
+              <legend class="math-expr" style="font-size: 1.0625rem; margin-bottom: var(--space-sm);">${q.prompt}</legend>
+              <div class="choice-stack">
+        `;
+        for (var j = 0; j < q.options.length; j++) {
+          var opt = q.options[j];
+          var chk = selected === opt.id ? `checked` : ``;
+          html += `
+            <label class="choice-label">
+              <input type="radio" name="quiz-${q.id}" value="${opt.id}" ${chk} onchange="setQuizAnswer('${q.id}', '${opt.id}')">
+              <span class="math-expr">${opt.text}</span>
+            </label>
+          `;
+        }
+        html += `
+              </div>
+            </fieldset>
+            <div id="quiz-fb-${q.id}" class="hidden-panel"></div>
+          </div>
+        `;
+      }
+      wrap.innerHTML = html;
+
+      if (appState.quizResult) {
+        renderQuizItemFeedback();
+        renderScoreCard();
+      }
+    }
+
+    function computeVerificationCode(name, id, score, total, isoTime) {
+      var raw = `${name.trim().toUpperCase()}|${id.trim().toUpperCase()}|${score}/${total}|${isoTime}`;
+      var hash = 5381;
+      for (var i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) + hash) + raw.charCodeAt(i);
+        hash = hash & 0x7fffffff;
+      }
+      return `MAT210-CH5-${hash.toString(16).toUpperCase().padStart(7, `0`)}`;
+    }
+
+    function countPracticeVerified() {
+      var p2Done = 0;
+      var p3Done = 0;
+      for (var i = 0; i < PROBLEMS.length; i++) {
+        var p = PROBLEMS[i];
+        var st = appState.problemChecked[p.id];
+        if (st && st.passed) {
+          if (p.phase === 2) p2Done++;
+          else p3Done++;
+        }
+      }
+      return { p2Done: p2Done, p3Done: p3Done, totalDone: p2Done + p3Done };
+    }
+
+    function gradeCheckpointQuiz() {
+      clearStudentValidationErrors();
+      var nameEl = document.getElementById(`student-name`);
+      var idEl = document.getElementById(`student-id`);
+      var groupEl = document.getElementById(`student-group`);
+      var nameVal = nameEl ? nameEl.value.trim() : ``;
+      var idVal = idEl ? idEl.value.trim() : ``;
+      var groupVal = groupEl ? groupEl.value.trim() : ``;
+
+      var hasFieldError = false;
+      if (!nameVal) {
+        var fgN = document.getElementById(`fg-student-name`);
+        var errN = document.getElementById(`err-student-name`);
+        if (fgN) fgN.classList.add(`field-group--error`);
+        if (errN) errN.classList.remove(`hidden-panel`);
+        hasFieldError = true;
+      }
+      if (!idVal) {
+        var fgI = document.getElementById(`fg-student-id`);
+        var errI = document.getElementById(`err-student-id`);
+        if (fgI) fgI.classList.add(`field-group--error`);
+        if (errI) errI.classList.remove(`hidden-panel`);
+        hasFieldError = true;
+      }
+
+      var unanswered = [];
+      for (var i = 0; i < QUIZ_QUESTIONS.length; i++) {
+        if (!appState.quizAnswers[QUIZ_QUESTIONS[i].id]) {
+          unanswered.push(i + 1);
+        }
+      }
+
+      var qMsg = document.getElementById(`quiz-validation-msg`);
+      if (hasFieldError || unanswered.length > 0) {
+        if (qMsg) {
+          var parts = [];
+          if (hasFieldError) parts.push(`enter your Student Name and Student ID`);
+          if (unanswered.length > 0) parts.push(`answer Checkpoint Question(s): ${unanswered.join(`, `)}`);
+          qMsg.textContent = `Before generating your score card, please ${parts.join(` and `)}.`;
+          qMsg.classList.remove(`hidden-panel`);
+        }
+        return;
+      }
+
+      var score = 0;
+      for (var k = 0; k < QUIZ_QUESTIONS.length; k++) {
+        var q = QUIZ_QUESTIONS[k];
+        if (appState.quizAnswers[q.id] === q.correct) score++;
+      }
+
+      var now = new Date();
+      var isoTime = now.toISOString();
+      var pct = Math.round((score / QUIZ_QUESTIONS.length) * 100);
+      var practice = countPracticeVerified();
+
+      appState.studentName = nameVal;
+      appState.studentId = idVal;
+      appState.studentGroup = groupVal;
+      appState.quizResult = {
+        score: score,
+        total: QUIZ_QUESTIONS.length,
+        percent: pct,
+        timestampIso: isoTime,
+        timestampDisplay: now.toLocaleString(`en-MY`, { dateStyle: `medium`, timeStyle: `short` }),
+        practiceP2: practice.p2Done,
+        practiceP3: practice.p3Done,
+        practiceTotal: practice.totalDone,
+        verificationCode: computeVerificationCode(nameVal, idVal, score, QUIZ_QUESTIONS.length, isoTime)
+      };
+
+      renderQuizItemFeedback();
+      renderScoreCard();
+      updateProgressRail();
+      persistState();
+    }
+
+    function renderQuizItemFeedback() {
+      if (!appState.quizResult) return;
+      for (var i = 0; i < QUIZ_QUESTIONS.length; i++) {
+        var q = QUIZ_QUESTIONS[i];
+        var fb = document.getElementById(`quiz-fb-${q.id}`);
+        if (!fb) continue;
+        var chosen = appState.quizAnswers[q.id];
+        var ok = chosen === q.correct;
+        fb.className = ok ? `feedback-panel feedback-panel--pass` : `feedback-panel feedback-panel--error`;
+        fb.innerHTML = `
+          <div class="feedback-title">${ok ? `Correct` : `Incorrect`}</div>
+          <p class="math-expr">${q.explain}</p>
+        `;
+      }
+    }
+
+    function renderScoreCard() {
+      var region = document.getElementById(`score-card-region`);
+      if (!region) return;
+      var r = appState.quizResult;
+      if (!r) {
+        region.innerHTML = ``;
+        return;
+      }
+
+      var livePractice = countPracticeVerified();
+      var passedThreshold = r.percent >= 75;
+      var statusBadge = passedThreshold
+        ? `<span class="status-tag status-tag--done">Mastery Achieved</span>`
+        : `<span class="status-tag status-tag--warn">Completed — Review Recommended</span>`;
+
+      region.innerHTML = `
+        <div class="score-card" id="ufuture-score-card">
+          <div class="score-card-header">
+            <div>
+              <div class="figure-label">UFUTURE Submission Receipt</div>
+              <h3 style="margin-top: var(--space-xs);">MAT210 Ch. 5.2 Completion Score Card</h3>
+              <p class="caption" style="margin-top: var(--space-xs);">Pages 113–115: Properties of Relations, Partial Orders &amp; Equivalence Relations</p>
+            </div>
+            ${statusBadge}
+          </div>
+
+          <div class="figures-row">
+            <div class="figure-inset">
+              <div class="figure-label">Checkpoint Quiz</div>
+              <div class="figure-value">${r.score} / ${r.total} (${r.percent}%)</div>
+              <div class="figure-desc">8-item synthesis check</div>
+            </div>
+            <div class="figure-inset">
+              <div class="figure-label">Guided &amp; Exercise Practice</div>
+              <div class="figure-value">${livePractice.totalDone} / 9</div>
+              <div class="figure-desc">Ex. 5.16: ${livePractice.p2Done}/3 · Ex. 5.2: ${livePractice.p3Done}/6</div>
+            </div>
+          </div>
+
+          <ul class="summary-list" style="margin-top: var(--space-md);">
+            <li>
+              <span class="summary-key">Student Name</span>
+              <span class="summary-val" style="color: var(--on-surface);">${escapeHtml(appState.studentName)}</span>
+            </li>
+            <li>
+              <span class="summary-key">Student ID</span>
+              <span class="summary-val" style="color: var(--on-surface);">${escapeHtml(appState.studentId)}</span>
+            </li>
+            <li>
+              <span class="summary-key">Group / Section</span>
+              <span class="summary-val" style="color: var(--on-surface);">${appState.studentGroup ? escapeHtml(appState.studentGroup) : `Not specified`}</span>
+            </li>
+            <li>
+              <span class="summary-key">Completed At</span>
+              <span class="summary-val" style="color: var(--on-surface);">${escapeHtml(r.timestampDisplay)}</span>
+            </li>
+            <li>
+              <span class="summary-key">Verification Code</span>
+              <span class="summary-val" style="color: var(--primary);">${escapeHtml(r.verificationCode)}</span>
+            </li>
+          </ul>
+
+          <div class="button-row no-print" style="margin-top: var(--space-lg);">
+            <button type="button" class="button" onclick="printScoreCard()">Print / Save PDF for UFUTURE</button>
+            <button type="button" class="button button--secondary" onclick="downloadScoreCardTxt()">Download Receipt (.txt)</button>
+            <button type="button" class="button button--secondary" onclick="copyScoreCardSummary()">Copy Text Summary</button>
+          </div>
+          <p id="export-status-msg" class="inline-notice no-print" aria-live="polite"></p>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function buildScoreCardText() {
+      var r = appState.quizResult;
+      if (!r) return ``;
+      var livePractice = countPracticeVerified();
+      return [
+        `============================================================`,
+        `MAT210 DISCRETE MATHEMATICS — UFUTURE COMPLETION SCORE CARD`,
+        `Module: Chapter 5.2 Properties of Relations (Pages 113-115)`,
+        `============================================================`,
+        `Student Name      : ${appState.studentName}`,
+        `Student ID        : ${appState.studentId}`,
+        `Group / Section   : ${appState.studentGroup || `Not specified`}`,
+        `Completed At      : ${r.timestampDisplay}`,
+        `Verification Code : ${r.verificationCode}`,
+        `------------------------------------------------------------`,
+        `Checkpoint Quiz   : ${r.score} / ${r.total} (${r.percent}%)`,
+        `Example 5.16 (b-d): ${livePractice.p2Done} / 3 verified`,
+        `Exercise 5.2 (1-6): ${livePractice.p3Done} / 6 verified`,
+        `Total Practice    : ${livePractice.totalDone} / 9 verified`,
+        `Status            : ${r.percent >= 75 ? `Mastery Achieved` : `Completed - Review Recommended`}`,
+        `============================================================`
+      ].join(`\n`);
+    }
+
+    function printScoreCard() {
+      var msg = document.getElementById(`export-status-msg`);
+      if (typeof window.print === `function`) {
+        window.print();
+        if (msg) {
+          msg.className = `inline-notice inline-notice--ok no-print`;
+          msg.textContent = `Print dialog opened — choose "Save as PDF" to upload to UFUTURE.`;
+        }
+      } else if (msg) {
+        msg.className = `inline-notice inline-notice--error no-print`;
+        msg.textContent = `Browser print is unavailable in this embedded frame; use "Download Receipt (.txt)" instead.`;
+      }
+    }
+
+    function downloadScoreCardTxt() {
+      if (!appState.quizResult) return;
+      var content = buildScoreCardText();
+      var safeId = (appState.studentId || `student`).replace(/[^a-zA-Z0-9_-]/g, `_`);
+      var filename = `MAT210_Ch5_ScoreCard_${safeId}.txt`;
+      var msg = document.getElementById(`export-status-msg`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      } else {
+        var blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement(`a`);
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      if (msg) {
+        msg.className = `inline-notice inline-notice--ok no-print`;
+        msg.textContent = `Downloaded ${filename}.`;
+      }
+    }
+
+    async function copyScoreCardSummary() {
+      var text = buildScoreCardText();
+      var msg = document.getElementById(`export-status-msg`);
+      if (!text) return;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+          await navigator.clipboard.writeText(text);
+          if (msg) {
+            msg.className = `inline-notice inline-notice--ok no-print`;
+            msg.textContent = `Verification summary copied to clipboard.`;
+          }
+          return;
+        }
+      } catch (e) {
+        /* Fallback message below */
+      }
+      if (msg) {
+        msg.className = `inline-notice inline-notice--error no-print`;
+        msg.textContent = `Clipboard access is restricted in this embed; use "Download Receipt (.txt)" instead.`;
+      }
+    }
+
+    function resetCheckpointQuiz(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to reset quiz`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset Quiz`;
+      }
+      appState.quizAnswers = {};
+      appState.quizResult = null;
+      clearStudentValidationErrors();
+      renderQuizQuestions();
+      renderScoreCard();
+      updateProgressRail();
+      persistState();
+    }
+
+    function resetAllModuleWork(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to reset all work`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reset All Progress`;
+      }
+      appState = cloneState(DEFAULT_STATE);
+      syncInputsFromState();
+      renderMatrixLab();
+      renderProblemsPhase(2);
+      renderProblemsPhase(3);
+      renderQuizQuestions();
+      renderScoreCard();
+      updateProgressRail();
+      persistState();
+    }
+
+    function updateProgressRail() {
+      var counts = countPracticeVerified();
+      var totalEl = document.getElementById(`rail-problems-count`);
+      var p2El = document.getElementById(`rail-p2-status`);
+      var p3El = document.getElementById(`rail-p3-status`);
+      var p4El = document.getElementById(`rail-p4-status`);
+      var qScoreEl = document.getElementById(`rail-quiz-score`);
+      var qDescEl = document.getElementById(`rail-quiz-desc`);
+
+      if (totalEl) totalEl.textContent = `${counts.totalDone} / 9`;
+      if (p2El) p2El.textContent = `${counts.p2Done} / 3`;
+      if (p3El) p3El.textContent = `${counts.p3Done} / 6`;
+
+      if (appState.quizResult) {
+        if (qScoreEl) qScoreEl.textContent = `${appState.quizResult.score} / ${appState.quizResult.total}`;
+        if (qDescEl) qDescEl.textContent = `${appState.quizResult.percent}% · ${appState.quizResult.verificationCode}`;
+        if (p4El) p4El.textContent = `${appState.quizResult.percent}%`;
+      } else {
+        if (qScoreEl) qScoreEl.textContent = `Not graded`;
+        if (qDescEl) qDescEl.textContent = `8 items in Phase 4`;
+        if (p4El) p4El.textContent = `Pending`;
+      }
+    }
+
+    function syncInputsFromState() {
+      var nameEl = document.getElementById(`student-name`);
+      var idEl = document.getElementById(`student-id`);
+      var groupEl = document.getElementById(`student-group`);
+      if (nameEl) nameEl.value = appState.studentName || ``;
+      if (idEl) idEl.value = appState.studentId || ``;
+      if (groupEl) groupEl.value = appState.studentGroup || ``;
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.labMatrix) && saved.labMatrix.length === 4) {
+              appState.labMatrix = saved.labMatrix;
+            }
+            if (saved.problemAnswers && typeof saved.problemAnswers === `object`) {
+              appState.problemAnswers = saved.problemAnswers;
+            }
+            if (saved.problemChecked && typeof saved.problemChecked === `object`) {
+              appState.problemChecked = saved.problemChecked;
+            }
+            if (saved.problemMatricesOpen && typeof saved.problemMatricesOpen === `object`) {
+              appState.problemMatricesOpen = saved.problemMatricesOpen;
+            }
+            if (typeof saved.studentName === `string`) appState.studentName = saved.studentName;
+            if (typeof saved.studentId === `string`) appState.studentId = saved.studentId;
+            if (typeof saved.studentGroup === `string`) appState.studentGroup = saved.studentGroup;
+            if (saved.quizAnswers && typeof saved.quizAnswers === `object`) {
+              appState.quizAnswers = saved.quizAnswers;
+            }
+            if (saved.quizResult && typeof saved.quizResult === `object`) {
+              appState.quizResult = saved.quizResult;
+            }
+          }
+        }
+      } catch (e) {
+        /* Proceed with fresh state */
+      }
+
+      syncInputsFromState();
+      renderMatrixLab();
+      renderProblemsPhase(2);
+      renderProblemsPhase(3);
+      renderQuizQuestions();
+      updateProgressRail();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
