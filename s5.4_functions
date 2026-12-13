@@ -1,0 +1,3012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>MAT210 Section 5.4: Functions &amp; Special Functions — Interactive Workshop</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Handbook clean white lecture handout) */
+      --background: #ffffff;
+      --surface-container-low: #f6f7f9;
+      --surface-container: #eceff4;
+      --surface-container-high: #dde3ec;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #4a5568;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #cbd5e1;
+      --hairline-soft: #e2e8f0;
+
+      /* Deep Blue (Definitions, Page Anchors, Domain Highlights, Primary Actions) */
+      --primary: #1a4b8c;
+      --primary-dark: #103260;
+      --on-primary: #ffffff;
+      --primary-container: #eef4fc;
+      --primary-border: #9ec0e6;
+      --on-primary-container: #0f305e;
+      --tertiary: #1a569e;
+
+      /* Muted Amber (Common Traps, Hints, Real Input Display) */
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #e5c07b;
+      --amber-ink: #78350f;
+      --warning: #b45309;
+
+      /* Soft Green (Verified Answers, Completed Checks, Range Highlights) */
+      --positive: #15803d;
+      --positive-bg: #f0fdf4;
+      --positive-border: #86efac;
+      --positive-ink: #14532d;
+
+      /* Deep Purple (Function Graph Curves & Discrete Dots) */
+      --purple: #6d28d9;
+      --purple-dark: #4c1d95;
+      --purple-bg: #f5f3ff;
+      --purple-border: #c4b5fd;
+
+      /* Codomain / Semantic */
+      --codomain-fill: #e0ecfa;
+      --codomain-stroke: #3b82f6;
+      --secondary: #4c2c92;
+      --error: #b91c1c;
+      --error-bg: #fef2f2;
+      --error-border: #fca5a5;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #6d28d9;
+      --data-2: #1a4b8c;
+      --data-3: #15803d;
+      --data-4: #b45309;
+      --data-context: #94a3b8;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Shape (Handbook crisp square/minimal radius) */
+      --rounded: 2px;
+      --rounded-lg: 4px;
+      --rounded-full: 2px;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 4px solid var(--primary);
+      --amber-rule: 4px solid var(--amber);
+      --green-rule: 4px solid var(--positive);
+      --button-ground: 0 2px 0 var(--primary-dark);
+      --button-ground-secondary: 0 2px 0 var(--outline-variant);
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus: var(--primary);
+
+      /* Type scale */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.05rem + 0.65vw, 1.625rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+      --body-size: clamp(0.96875rem, 0.93rem + 0.15vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 200ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-shell {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: var(--space-lg) var(--space-lg) var(--space-2xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Top Index Rule & Masthead */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .index-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .page-anchor-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.45rem;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border-radius: var(--rounded);
+    }
+    .page-anchor-outline {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.45rem;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary-border);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+      border-radius: var(--rounded);
+    }
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.2rem 0.55rem;
+      background: var(--positive-bg);
+      color: var(--positive-ink);
+      border: 1px solid var(--positive-border);
+      font-family: var(--font-mono);
+      font-size: var(--label-size);
+      font-weight: 700;
+      border-radius: var(--rounded);
+    }
+
+    .title-block {
+      padding: var(--space-lg) 0 var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    h1 {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--subhead-size);
+      max-width: 72ch;
+    }
+
+    /* Learning Objectives & Workflow */
+    .lo-panel {
+      margin-top: var(--space-lg);
+      border: 1px solid var(--primary-border);
+      border-left: 5px solid var(--primary);
+      background: var(--background);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .lo-lead {
+      margin: 0 0 var(--space-sm) 0;
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      color: var(--on-primary-container);
+    }
+    .lo-list {
+      margin: 0;
+      padding-left: 1.35rem;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .lo-list li {
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .workflow-bar {
+      margin-top: var(--space-md);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .workflow-step {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.8125rem;
+      border-radius: var(--rounded);
+    }
+    .workflow-step strong { color: var(--on-surface); }
+    .workflow-step span { color: var(--on-surface-variant); }
+
+    /* Navigation Tabs */
+    .tab-bar {
+      margin-top: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 2px solid var(--primary);
+    }
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--outline-variant);
+      border-bottom: none;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: 0.65rem 1rem;
+      min-height: 44px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-radius: var(--rounded) var(--rounded) 0 0;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .tab-utility {
+      padding-bottom: var(--space-xs);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: var(--button-ground);
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn:active { transform: translateY(2px); box-shadow: none; }
+    .btn--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      box-shadow: var(--button-ground-secondary);
+    }
+    .btn--secondary:hover { background: var(--surface-container); }
+    .btn--amber {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+      box-shadow: none;
+    }
+    .btn--amber:hover { background: var(--surface-container-low); }
+    .btn--sm {
+      min-height: 36px;
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8125rem;
+    }
+    .btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: none;
+    }
+
+    .btn:focus-visible, .tab-btn:focus-visible, input:focus-visible, select:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Sections & Handout Boxes */
+    .module-section {
+      padding-top: var(--space-lg);
+    }
+    .module-section[hidden] { display: none; }
+
+    .section-heading-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 2px solid var(--on-surface);
+      padding-bottom: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    h2 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+    }
+    h3 {
+      margin: 0 0 var(--space-xs) 0;
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .def-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .def-grid--three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .callout {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .callout--definition {
+      border-color: var(--primary-border);
+      border-left: var(--inset-rule);
+      background: var(--background);
+    }
+    .callout--important {
+      border-color: var(--amber-border);
+      border-left: var(--amber-rule);
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+    .callout--example {
+      border-color: var(--outline-variant);
+      border-left: 4px solid var(--on-surface);
+      background: var(--background);
+    }
+    .callout--verified {
+      border-color: var(--positive-border);
+      border-left: var(--green-rule);
+      background: var(--positive-bg);
+      color: var(--positive-ink);
+    }
+    .callout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+    .callout-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .callout--definition .callout-tag { color: var(--primary); }
+    .callout--important .callout-tag { color: var(--amber); }
+    .callout--example .callout-tag { color: var(--on-surface); }
+    .callout p { margin: 0 0 var(--space-xs) 0; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* Interactive Explorer Containers */
+    .lab-card {
+      margin-top: var(--space-lg);
+      border: 1px solid var(--on-surface);
+      background: var(--background);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .fn-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .fn-pill {
+      appearance: none;
+      min-height: 44px;
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--rounded);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .fn-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .fn-pill[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .fn-pill small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      opacity: 0.88;
+    }
+
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .graph-stage {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-sm);
+      min-height: 410px;
+      position: relative;
+    }
+    .graph-svg {
+      width: 100%;
+      height: auto;
+      min-height: 380px;
+      display: block;
+    }
+    .graph-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-xs) var(--space-xs) 0;
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      border-top: 1px solid var(--hairline-soft);
+      margin-top: var(--space-xs);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+    .swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border-radius: var(--rounded);
+    }
+    .swatch--purple { background: var(--purple); }
+    .swatch--domain { background: var(--primary); }
+    .swatch--codomain { background: var(--codomain-fill); border: 1px solid var(--codomain-stroke); }
+    .swatch--range { background: var(--positive); }
+    .swatch--hline { background: var(--amber); }
+
+    /* SVG classes (zero inline colors) */
+    .svg-grid { stroke: var(--hairline-soft); stroke-width: 1; }
+    .svg-axis { stroke: var(--on-surface); stroke-width: 1.5; }
+    .svg-tick-text {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+    .svg-axis-label {
+      fill: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .svg-curve {
+      stroke: var(--purple);
+      stroke-width: 3;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .svg-dot {
+      fill: var(--purple);
+      stroke: var(--background);
+      stroke-width: 1.5;
+    }
+    .svg-domain-bar {
+      stroke: var(--primary);
+      stroke-width: 5;
+      stroke-linecap: round;
+    }
+    .svg-domain-dot {
+      fill: var(--primary);
+    }
+    .svg-domain-guide {
+      stroke: var(--primary);
+      stroke-width: 1;
+      stroke-dasharray: 3 3;
+      opacity: 0.45;
+    }
+    .svg-codomain-band {
+      fill: var(--codomain-fill);
+      stroke: var(--codomain-stroke);
+      stroke-width: 1;
+      opacity: 0.85;
+    }
+    .svg-codomain-tick {
+      fill: var(--codomain-stroke);
+    }
+    .svg-range-bar {
+      stroke: var(--positive);
+      stroke-width: 5;
+      stroke-linecap: round;
+    }
+    .svg-range-dot {
+      fill: var(--positive);
+    }
+    .svg-range-guide {
+      stroke: var(--positive);
+      stroke-width: 1.25;
+      stroke-dasharray: 3 3;
+      opacity: 0.7;
+    }
+    .svg-hline {
+      stroke: var(--amber);
+      stroke-width: 2;
+      stroke-dasharray: 6 4;
+    }
+    .svg-hline-label {
+      fill: var(--amber-ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .svg-hit-dot {
+      fill: var(--amber);
+      stroke: var(--on-surface);
+      stroke-width: 1.5;
+    }
+    .svg-hit-tag-bg {
+      fill: var(--amber-bg);
+      stroke: var(--amber-border);
+      stroke-width: 1;
+    }
+    .svg-hit-tag-text {
+      fill: var(--amber-ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .svg-gutter-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      fill: var(--on-surface-variant);
+    }
+
+    /* Controls Sidebar */
+    .control-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .control-box {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .control-box h4 {
+      margin: 0 0 var(--space-sm) 0;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+    }
+    .toggle-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 36px;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .field-group {
+      display: grid;
+      gap: 0.25rem;
+      flex: 1;
+      min-width: 120px;
+    }
+    .field-group label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .num-input, .text-input, .select-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 0.4rem 0.65rem;
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      border-radius: var(--rounded);
+    }
+    .select-input {
+      font-family: var(--font-body);
+      padding-right: 1.75rem;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 32px;
+      cursor: pointer;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: var(--space-xs);
+    }
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      color: var(--on-surface);
+      padding: 0.25rem 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: var(--rounded);
+      min-height: 32px;
+    }
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+
+    .readout-grid {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+      font-size: 0.875rem;
+    }
+    .readout-item {
+      padding: 0.45rem 0.6rem;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--primary);
+    }
+    .readout-item--ok {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive-ink);
+    }
+    .readout-item--warn {
+      border-left-color: var(--amber);
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+    .mono { font-family: var(--font-mono); }
+
+    /* Write in Your Notes Check Box */
+    .notes-check-box {
+      margin-top: var(--space-md);
+      border: 1px solid var(--primary-border);
+      background: var(--primary-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .notes-check-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .notes-prompt-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-primary-container);
+    }
+    .notes-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .feedback-banner {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+    .feedback-banner--pass {
+      background: var(--positive-bg);
+      border-color: var(--positive-border);
+      border-left: var(--green-rule);
+      color: var(--positive-ink);
+    }
+    .feedback-banner--hint {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      border-left: var(--amber-rule);
+      color: var(--amber-ink);
+    }
+
+    /* Part B: Classroom Analogy & Vertical Number Line */
+    .analogy-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .analogy-card {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: 4px solid var(--primary);
+    }
+    .analogy-card--amber {
+      border-top-color: var(--amber);
+    }
+
+    .vnl-workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .amber-input-panel {
+      border: 2px solid var(--amber-border);
+      border-left: 5px solid var(--amber);
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .amber-big-readout {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--amber-ink);
+      margin: var(--space-xs) 0;
+    }
+    .vnl-outputs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .vnl-stat {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-sm);
+      border-top: 3px solid var(--primary);
+    }
+    .vnl-stat--ceil { border-top-color: var(--primary); }
+    .vnl-stat--floor { border-top-color: var(--purple); }
+    .vnl-stat--trunc { border-top-color: var(--amber); }
+    .vnl-stat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .vnl-stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--on-surface);
+    }
+    .vnl-stat-desc {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    .snipper-box {
+      margin-top: var(--space-md);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .snipper-display {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin: var(--space-xs) 0;
+    }
+    .snip-int {
+      background: var(--positive-bg);
+      color: var(--positive-ink);
+      border: 1px solid var(--positive-border);
+      padding: 0.15rem 0.45rem;
+    }
+    .snip-dec {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px dashed var(--amber);
+      padding: 0.15rem 0.45rem;
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .snip-dec.snipped {
+      text-decoration: line-through;
+      opacity: 0.42;
+      transform: translateY(3px);
+    }
+
+    .vnl-stage {
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      padding: var(--space-sm);
+      min-height: 400px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .vnl-svg {
+      width: 100%;
+      height: auto;
+      min-height: 380px;
+      display: block;
+    }
+    .vnl-spine { stroke: var(--on-surface); stroke-width: 2; }
+    .vnl-rung { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: 3 3; }
+    .vnl-int-tick { stroke: var(--on-surface); stroke-width: 2; }
+    .vnl-int-label {
+      fill: var(--on-surface);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .vnl-x-line { stroke: var(--amber); stroke-width: 2; stroke-dasharray: 4 3; }
+    .vnl-x-badge { fill: var(--amber-bg); stroke: var(--amber); stroke-width: 1.5; }
+    .vnl-x-text { fill: var(--amber-ink); font-family: var(--font-mono); font-size: 11px; font-weight: 800; }
+    .vnl-arrow-ceil { stroke: var(--primary); stroke-width: 3; fill: none; }
+    .vnl-arrow-floor { stroke: var(--purple); stroke-width: 3; fill: none; }
+    .vnl-arrow-trunc { stroke: var(--amber); stroke-width: 2.5; stroke-dasharray: 4 2; fill: none; }
+    .vnl-tag-ceil { fill: var(--primary); font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+    .vnl-tag-floor { fill: var(--purple); font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+    .vnl-tag-trunc { fill: var(--amber-ink); font-family: var(--font-mono); font-size: 11px; font-weight: 700; }
+
+    /* Examples 5.22-5.24 Quick Fill Grid */
+    .blank-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-sm);
+    }
+    .blank-table th, .blank-table td {
+      border-bottom: 1px solid var(--outline-variant);
+      padding: 0.55rem 0.5rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .blank-table th {
+      border-bottom: 2px solid var(--on-surface);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+    }
+    .inline-ans {
+      width: 92px;
+      min-height: 36px;
+      padding: 0.25rem 0.5rem;
+      border: 2px solid var(--outline);
+      font-family: var(--font-mono);
+      font-size: 0.9375rem;
+      font-weight: 700;
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+    }
+    .inline-ans.is-correct {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive-ink);
+    }
+    .inline-ans.is-wrong {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+    }
+    .status-chip {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: var(--rounded);
+    }
+    .status-chip--pass {
+      background: var(--positive-bg);
+      color: var(--positive-ink);
+      border: 1px solid var(--positive-border);
+    }
+    .status-chip--hint {
+      background: var(--amber-bg);
+      color: var(--amber-ink);
+      border: 1px solid var(--amber-border);
+    }
+
+    /* Peel-back nested checker */
+    .peel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .peel-card {
+      border: 1px solid var(--outline-variant);
+      border-top: 4px solid var(--primary);
+      background: var(--background);
+      padding: var(--space-md);
+    }
+    .peel-expr {
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      margin: var(--space-sm) 0;
+      overflow-x: auto;
+    }
+    .peel-steps {
+      display: grid;
+      gap: var(--space-xs);
+      margin: var(--space-sm) 0;
+    }
+    .peel-step {
+      padding: var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      border-left: 4px solid var(--primary);
+      background: var(--primary-container);
+      font-size: 0.9rem;
+    }
+    .peel-step--final {
+      border-left-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive-ink);
+      font-weight: 700;
+    }
+
+    /* Exercise 5.4 */
+    .exercise-list {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .ex-card {
+      border: 1px solid var(--outline-variant);
+      border-left: 5px solid var(--primary);
+      background: var(--background);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .ex-card--done {
+      border-left-color: var(--positive);
+    }
+    .hint-box {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-left: var(--amber-rule);
+      color: var(--amber-ink);
+      font-size: 0.9rem;
+    }
+    .hint-box[hidden] { display: none; }
+
+    .mini-sketch-svg {
+      width: 240px;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin-top: var(--space-xs);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+    }
+
+    .section-footer-nav {
+      margin-top: var(--space-xl);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .source-footer {
+      margin-top: var(--space-xl);
+      padding-top: var(--space-md);
+      border-top: 2px solid var(--on-surface);
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 900px) {
+      .explorer-grid, .vnl-workbench, .peel-grid {
+        grid-template-columns: 1fr;
+      }
+      .def-grid, .def-grid--three, .analogy-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-shell { padding: var(--space-md) var(--space-sm) var(--space-xl); }
+      .workflow-bar { grid-template-columns: 1fr; }
+      .vnl-outputs { grid-template-columns: 1fr; }
+      .lab-card, .ex-card { padding: var(--space-md); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Index Header -->
+    <header class="index-header">
+      <div class="index-meta">
+        <span>MAT210 Discrete Mathematics</span>
+        <span>·</span>
+        <span>Chapter 5 · Section 5.4</span>
+        <span class="page-anchor-badge">pp. 120–126</span>
+      </div>
+      <div class="index-meta">
+        <span class="progress-pill" id="progress-counter">Completed: 0 / 15</span>
+        <button type="button" class="btn btn--secondary btn--sm" id="reset-progress-btn" onclick="handleResetProgress(this)">Reset Progress</button>
+      </div>
+    </header>
+
+    <div class="title-block">
+      <h1>Section 5.4: Functions &amp; Special Functions</h1>
+      <p class="subtitle">Interactive 75–90 minute workshop guide. Explore the visualizers on screen, fill in the blank spaces in your MAT210 lecture handout, and verify your answers.</p>
+
+      <!-- Opening Learning Objectives Section -->
+      <section class="lo-panel" aria-labelledby="lo-heading">
+        <h2 id="lo-heading" class="lo-lead">In this module, we will learn:</h2>
+        <ol class="lo-list">
+          <li>To determine the domain, range, and codomain of a function.</li>
+          <li>To determine if a function is one-to-one and onto.</li>
+          <li>To evaluate special functions including floor, ceiling, and truncation.</li>
+        </ol>
+      </section>
+
+      <div class="workflow-bar" aria-label="Workshop study workflow">
+        <div class="workflow-step">
+          <span class="step-badge">1</span>
+          <div><strong>Explore on Screen:</strong> <span>Test graphs, sliders &amp; the number line.</span></div>
+        </div>
+        <div class="workflow-step">
+          <span class="step-badge">2</span>
+          <div><strong>Write in Your Notes:</strong> <span>Fill in each blank in your lecture handout.</span></div>
+        </div>
+        <div class="workflow-step">
+          <span class="step-badge">3</span>
+          <div><strong>Check:</strong> <span>Verify your answers &amp; review common traps.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tab Bar -->
+    <nav class="tab-bar" aria-label="Workshop modules">
+      <div class="tab-group" role="tablist">
+        <button type="button" class="tab-btn" role="tab" id="tab-part-a" aria-selected="true" onclick="switchTab('part-a')">Part A: LO1 &amp; LO2 (pp. 120–122)</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-part-b" aria-selected="false" onclick="switchTab('part-b')">Part B: LO3 Special Functions (pp. 122–124)</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-practice" aria-selected="false" onclick="switchTab('practice')">Practice &amp; Homework: Ex. 5.4 (pp. 124–126)</button>
+      </div>
+      <div class="tab-utility">
+        <button type="button" class="btn btn--secondary btn--sm" id="show-all-btn" aria-pressed="false" onclick="toggleShowAll()">View All Sections</button>
+      </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- PART A: LO1 & LO2                                         -->
+    <!-- ========================================================= -->
+    <main>
+      <section id="section-part-a" class="module-section" aria-labelledby="heading-part-a">
+        <div class="section-heading-row">
+          <h2 id="heading-part-a">Part A — Domain, Codomain, Range, One-to-One &amp; Onto</h2>
+          <span class="page-anchor-outline">Lecture Notes pp. 120–122</span>
+        </div>
+
+        <!-- Definitions 5.11 - 5.14 -->
+        <div class="def-grid">
+          <article class="callout callout--definition">
+            <div class="callout-header">
+              <span class="callout-tag">Definition 5.11 · Function</span>
+              <span class="page-anchor-outline">p. 120</span>
+            </div>
+            <p>A <strong>function</strong> $f$, or a mapping from $A$ to $B$, is a correspondence between two sets $A$ and $B$ that assigns every element $a \in A$ to <strong>one and only one</strong> element $b \in B$:</p>
+            <p class="mono">$f: A \to B \quad \text{or} \quad f(a) = b \text{ if } (a, b) \in f$</p>
+          </article>
+
+          <article class="callout callout--definition">
+            <div class="callout-header">
+              <span class="callout-tag">Definition 5.12 · Domain, Codomain &amp; Range</span>
+              <span class="page-anchor-outline">p. 120</span>
+            </div>
+            <p>For the function $f: A \to B$:</p>
+            <p><strong>Domain ($D_f$):</strong> the input set $A$. <strong>Codomain ($C_f$):</strong> the declared target set $B$. <strong>Range ($R_f$):</strong> the actual set of images under $f$ ($R_f \subseteq C_f$).</p>
+          </article>
+
+          <article class="callout callout--definition">
+            <div class="callout-header">
+              <span class="callout-tag">Definition 5.13 · One-to-One (Injective)</span>
+              <span class="page-anchor-outline">p. 120</span>
+            </div>
+            <p>A function $f: A \to B$ is <strong>one-to-one</strong> if each element of $B$ appears at most once as an image: for all $x_1, x_2 \in A$, if $f(x_1) = f(x_2)$ then $x_1 = x_2$.</p>
+            <p><strong>Horizontal Line Test:</strong> Every horizontal line $y = c$ crosses the graph at <strong>at most 1 point</strong> ($\le 1$ hit).</p>
+          </article>
+
+          <article class="callout callout--definition">
+            <div class="callout-header">
+              <span class="callout-tag">Definition 5.14 · Onto (Surjective)</span>
+              <span class="page-anchor-outline">p. 120</span>
+            </div>
+            <p>A function $f: A \to B$ is <strong>onto</strong> if the range of $f$ equals the codomain $B$: $R_f = C_f$.</p>
+            <p><strong>Horizontal Line Test:</strong> Every horizontal line $y = c$ inside the codomain $B$ hits the graph <strong>at least 1 point</strong> ($\ge 1$ hit).</p>
+          </article>
+        </div>
+
+        <aside class="callout callout--important">
+          <div class="callout-header">
+            <span class="callout-tag">Common Trap · Codomain vs. Range</span>
+            <span class="page-anchor-outline">pp. 120–122</span>
+          </div>
+          <p>Do not confuse the <strong>Codomain</strong> ($B$ in $f: A \to B$) with the <strong>Range</strong> ($R_f$). Shrinking or expanding the codomain $B$ changes whether a function is <strong>onto</strong>—even when the formula is unchanged! Watch how Example 5.21 No. 1 ($f: \mathbb{R} \to \mathbb{R}$) differs from No. 4 ($k: \mathbb{R} \to [-1, +\infty)$).</p>
+        </aside>
+
+        <!-- Interactive Function Graph Explorer -->
+        <section class="lab-card" aria-labelledby="graph-lab-title">
+          <div class="lab-header">
+            <div>
+              <span class="page-anchor-badge">Example 5.21 (1–4)</span>
+              <h3 id="graph-lab-title" style="display:inline-block; margin-left:0.5rem;">Interactive Function Graph Explorer</h3>
+            </div>
+            <span class="page-anchor-outline" id="active-fn-page">p. 120</span>
+          </div>
+
+          <div class="fn-selector" role="group" aria-label="Select Example 5.21 function">
+            <button type="button" class="fn-pill" id="fn-btn-1" aria-pressed="true" onclick="selectExampleFn(1)">
+              No. 1: $f(x) = x^2$
+              <small>f: R → R (p. 120)</small>
+            </button>
+            <button type="button" class="fn-pill" id="fn-btn-2" aria-pressed="false" onclick="selectExampleFn(2)">
+              No. 2: $g(x) = 2x - 7$
+              <small>g: R → R (p. 121)</small>
+            </button>
+            <button type="button" class="fn-pill" id="fn-btn-3" aria-pressed="false" onclick="selectExampleFn(3)">
+              No. 3: $h(x) = 2x + 1$
+              <small>h: Z → Z discrete dots (p. 122)</small>
+            </button>
+            <button type="button" class="fn-pill" id="fn-btn-4" aria-pressed="false" onclick="selectExampleFn(4)">
+              No. 4: $k(x) = 2x^2 - 1$
+              <small>k: R → [-1, +∞) (p. 122)</small>
+            </button>
+          </div>
+
+          <div class="explorer-grid">
+            <!-- Left: SVG Plot -->
+            <div>
+              <div class="graph-stage">
+                <svg id="fn-svg" class="graph-svg" viewBox="0 0 560 400" role="img" aria-label="Function graph explorer canvas">
+                  <!-- Populated by JS -->
+                </svg>
+                <div class="graph-legend">
+                  <span class="legend-item"><span class="swatch swatch--purple"></span> Graph of Function</span>
+                  <span class="legend-item"><span class="swatch swatch--domain"></span> Domain ($A$) on x-axis</span>
+                  <span class="legend-item"><span class="swatch swatch--codomain"></span> Codomain ($B$) on y-axis</span>
+                  <span class="legend-item"><span class="swatch swatch--range"></span> Range ($R_f$) on y-axis</span>
+                  <span class="legend-item"><span class="swatch swatch--hline"></span> Test Line $y = c$</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Toggles, Slider & Live Test Counter -->
+            <div class="control-stack">
+              <div class="control-box">
+                <h4>1. Projection Overlays</h4>
+                <div class="toggle-list">
+                  <label class="toggle-row">
+                    <input type="checkbox" id="ov-domain" checked onchange="toggleOverlay()">
+                    <span>Show Domain ($A$) on $x$-axis</span>
+                  </label>
+                  <label class="toggle-row">
+                    <input type="checkbox" id="ov-codomain" checked onchange="toggleOverlay()">
+                    <span>Show Codomain ($B$) on $y$-axis</span>
+                  </label>
+                  <label class="toggle-row">
+                    <input type="checkbox" id="ov-range" checked onchange="toggleOverlay()">
+                    <span>Show Range ($R_f$) on $y$-axis</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-box">
+                <h4>2. Horizontal Line Test ($y = c$)</h4>
+                <div class="field-row">
+                  <div class="field-group">
+                    <label for="hline-slider">Slide horizontal line $y = c$</label>
+                    <input type="range" id="hline-slider" min="-4" max="9" step="0.5" value="4" oninput="syncCFromSlider(this.value)">
+                  </div>
+                  <div class="field-group" style="max-width: 105px;">
+                    <label for="hline-number">Value of $c$</label>
+                    <input type="number" id="hline-number" class="num-input" step="0.5" value="4" oninput="syncCFromNumber(this.value)">
+                  </div>
+                </div>
+                <div class="preset-row" id="fn-c-presets">
+                  <!-- Populated by JS -->
+                </div>
+
+                <div class="readout-grid" id="hline-readout">
+                  <!-- Populated by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Write in Your Notes -> Check for Active Function -->
+          <div class="notes-check-box" id="fn-notes-box">
+            <div class="notes-check-header">
+              <span class="notes-prompt-tag" id="fn-notes-title">Write in Your Notes (Example 5.21 No. 1) → Then Check</span>
+              <span class="page-anchor-outline" id="fn-notes-status">Unchecked</span>
+            </div>
+            <div class="notes-form-grid">
+              <div class="field-group">
+                <label for="note-domain">Domain ($A$)</label>
+                <select id="note-domain" class="select-input">
+                  <option value="">Choose domain…</option>
+                  <option value="R">R = (-∞, +∞)</option>
+                  <option value="Z">Z (all integers)</option>
+                  <option value="Z+">Z+ (positive integers)</option>
+                  <option value="[0,+inf)">[0, +∞)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="note-codomain">Codomain ($B$)</label>
+                <select id="note-codomain" class="select-input">
+                  <option value="">Choose codomain…</option>
+                  <option value="R">R = (-∞, +∞)</option>
+                  <option value="Z">Z (all integers)</option>
+                  <option value="[0,+inf)">[0, +∞)</option>
+                  <option value="[-1,+inf)">[-1, +∞)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="note-range">Range ($R_f$)</label>
+                <select id="note-range" class="select-input">
+                  <option value="">Choose range…</option>
+                  <option value="R">R = (-∞, +∞)</option>
+                  <option value="[0,+inf)">[0, +∞)</option>
+                  <option value="[-1,+inf)">[-1, +∞)</option>
+                  <option value="odd">Odd integers {…, -3, -1, 1, 3, …}</option>
+                  <option value="Z">Z (all integers)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="note-one-to-one">One-to-One?</label>
+                <select id="note-one-to-one" class="select-input">
+                  <option value="">Select…</option>
+                  <option value="yes">Yes (≤ 1 hit for every y)</option>
+                  <option value="no">No (some y has ≥ 2 hits)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="note-onto">Onto?</label>
+                <select id="note-onto" class="select-input">
+                  <option value="">Select…</option>
+                  <option value="yes">Yes (Range = Codomain)</option>
+                  <option value="no">No (Range ≠ Codomain)</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <button type="button" class="btn" onclick="checkExampleFnNotes()">Check My Notes</button>
+              <button type="button" class="btn btn--amber btn--sm" onclick="toggleFnNoteHint()">Show Justification Hint</button>
+            </div>
+            <div id="fn-notes-feedback"></div>
+            <div id="fn-notes-hint" class="hint-box" hidden></div>
+          </div>
+        </section>
+
+        <div class="section-footer-nav">
+          <span class="mono" style="color:var(--on-surface-variant); font-size:0.85rem;">End of Part A (pp. 120–122)</span>
+          <button type="button" class="btn" onclick="switchTab('part-b')">Continue to Part B: Special Functions →</button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PART B: LO3 SPECIAL FUNCTIONS                             -->
+      <!-- ========================================================= -->
+      <section id="section-part-b" class="module-section" aria-labelledby="heading-part-b" hidden>
+        <div class="section-heading-row">
+          <h2 id="heading-part-b">Part B — Special Functions: Floor, Ceiling &amp; Truncation</h2>
+          <span class="page-anchor-outline">Lecture Notes pp. 122–124</span>
+        </div>
+
+        <!-- Classroom Analogy -->
+        <div class="analogy-grid">
+          <div class="analogy-card">
+            <h3>Floor: Look Down to the Classroom Floor</h3>
+            <p>Imagine standing in a classroom at height $x$. The <strong>floor</strong> is beneath your feet at the bottom—so $\lfloor x \rfloor$ moves <strong>down</strong> to the greatest integer $\le x$.</p>
+          </div>
+          <div class="analogy-card">
+            <h3>Ceiling: Look Up to the Classroom Ceiling</h3>
+            <p>The <strong>ceiling</strong> is above your head at the top—so $\lceil x \rceil$ moves <strong>up</strong> to the least integer $\ge x$.</p>
+          </div>
+          <div class="analogy-card analogy-card--amber">
+            <h3>Truncation: Snip Off the Decimals</h3>
+            <p>Truncation does not look up or down—it simply <strong>deletes the decimal part</strong> of $x$ (moving toward $0$ on the number line).</p>
+          </div>
+        </div>
+
+        <!-- Definitions 5.15 - 5.17 -->
+        <div class="def-grid def-grid--three">
+          <article class="callout callout--definition">
+            <div class="callout-header">
+              <span class="callout-tag">Definition 5.15 · Floor</span>
+              <span class="page-anchor-outline">p. 123</span>
+            </div>
+            <p>$f: \mathbb{R} \to \mathbb{Z}$ given by:</p>
+            <p>$f(x) = \lfloor x \rfloor =$ the <strong>greatest integer less than or equal to $x$</strong>.</p>
+          </article>
+
+          <article class="callout callout--definition">
+            <div class="callout-header">
+              <span class="callout-tag">Definition 5.16 · Ceiling</span>
+              <span class="page-anchor-outline">p. 123</span>
+            </div>
+            <p>$f: \mathbb{R} \to \mathbb{Z}$ given by:</p>
+            <p>$f(x) = \lceil x \rceil =$ the <strong>least integer greater than or equal to $x$</strong>.</p>
+          </article>
+
+          <article class="callout callout--definition">
+            <div class="callout-header">
+              <span class="callout-tag">Definition 5.17 · Truncation</span>
+              <span class="page-anchor-outline">p. 123</span>
+            </div>
+            <p>An integer-valued function on $\mathbb{R}$:</p>
+            <p>$\operatorname{trunc}(x)$ <strong>deletes the decimal part</strong> of a real number $x$.</p>
+          </article>
+        </div>
+
+        <aside class="callout callout--important">
+          <div class="callout-header">
+            <span class="callout-tag">Common Trap · Negative Non-Integers</span>
+            <span class="page-anchor-outline">p. 123</span>
+          </div>
+          <p>For positive numbers, $\lfloor 3.8 \rfloor = \operatorname{trunc}(3.8) = 3$. For <strong>negative</strong> non-integers like $-3.8$, $-4$ is below $-3.8$ and $-3$ is above $-3.8$! Therefore: $\lfloor -3.8 \rfloor = -4$ (down to the floor), $\lceil -3.8 \rceil = -3$ (up to the ceiling), and $\operatorname{trunc}(-3.8) = -3$ (snip $.8$).</p>
+        </aside>
+
+        <!-- Interactive Vertical Number Line & Decimal Snipper -->
+        <section class="lab-card" aria-labelledby="vnl-title">
+          <div class="lab-header">
+            <div>
+              <span class="page-anchor-badge">Interactive Lab</span>
+              <h3 id="vnl-title" style="display:inline-block; margin-left:0.5rem;">Vertical Number Line &amp; Decimal Snipper</h3>
+            </div>
+            <span class="page-anchor-outline">p. 123</span>
+          </div>
+
+          <div class="vnl-workbench">
+            <!-- LEFT SIDE: Muted Amber Real Input Display Box + Snipper -->
+            <div>
+              <div class="amber-input-panel">
+                <div class="callout-header" style="margin-bottom:0;">
+                  <span class="callout-tag" style="color:var(--amber);">Real Input Display ($x \in \mathbb{R}$)</span>
+                  <span class="mono" style="font-size:0.78rem;">Positioned left of axis</span>
+                </div>
+                <div class="amber-big-readout" id="vnl-readout-x">x = -3.80</div>
+
+                <div class="field-row">
+                  <div class="field-group">
+                    <label for="vnl-slider">Slide $x$ along the real line</label>
+                    <input type="range" id="vnl-slider" min="-6" max="6" step="0.01" value="-3.8" oninput="syncXFromSlider(this.value)">
+                  </div>
+                  <div class="field-group" style="max-width: 120px;">
+                    <label for="vnl-number">Type any $x$</label>
+                    <input type="number" id="vnl-number" class="num-input" step="0.01" value="-3.8" oninput="syncXFromNumber(this.value)">
+                  </div>
+                </div>
+
+                <div class="preset-row" aria-label="Example presets">
+                  <button type="button" class="preset-btn" onclick="setVnlValue(3.8)">3.8</button>
+                  <button type="button" class="preset-btn" onclick="setVnlValue(3)">3</button>
+                  <button type="button" class="preset-btn" onclick="setVnlValue(-3.8)">-3.8</button>
+                  <button type="button" class="preset-btn" onclick="setVnlValue(-3)">-3</button>
+                  <button type="button" class="preset-btn" onclick="setVnlValue(-4.2)">5.6 - 9.8</button>
+                  <button type="button" class="preset-btn" onclick="setVnlValue(-0.84)">2.3 - π</button>
+                  <button type="button" class="preset-btn" onclick="setVnlValue(2.72)">e¹ ≈ 2.72</button>
+                  <button type="button" class="preset-btn" onclick="setVnlValue(-32.7999)">-32.7999</button>
+                </div>
+              </div>
+
+              <div class="vnl-outputs">
+                <div class="vnl-stat vnl-stat--floor">
+                  <div class="vnl-stat-label">Floor $\lfloor x \rfloor$</div>
+                  <div class="vnl-stat-val" id="out-floor">-4</div>
+                  <div class="vnl-stat-desc">↓ Greatest int $\le x$</div>
+                </div>
+                <div class="vnl-stat vnl-stat--ceil">
+                  <div class="vnl-stat-label">Ceiling $\lceil x \rceil$</div>
+                  <div class="vnl-stat-val" id="out-ceil">-3</div>
+                  <div class="vnl-stat-desc">↑ Least int $\ge x$</div>
+                </div>
+                <div class="vnl-stat vnl-stat--trunc">
+                  <div class="vnl-stat-label">$\operatorname{trunc}(x)$</div>
+                  <div class="vnl-stat-val" id="out-trunc">-3</div>
+                  <div class="vnl-stat-desc">Delete decimals</div>
+                </div>
+              </div>
+
+              <div class="snipper-box">
+                <div class="callout-header">
+                  <span class="callout-tag" style="color:var(--on-surface);">Decimal Snipper View ($\operatorname{trunc}$)</span>
+                  <button type="button" class="btn btn--secondary btn--sm" id="snip-toggle-btn" onclick="toggleSnipVisual()">Snip Decimals</button>
+                </div>
+                <div class="snipper-display" id="snipper-display">
+                  <!-- Populated by JS -->
+                </div>
+                <p id="snipper-note" style="margin:0; font-size:0.85rem; color:var(--on-surface-variant);"></p>
+              </div>
+            </div>
+
+            <!-- RIGHT SIDE: Vertical Number Line SVG -->
+            <div class="vnl-stage">
+              <svg id="vnl-svg" class="vnl-svg" viewBox="0 0 430 390" role="img" aria-label="Vertical number line showing floor, ceiling, and truncation">
+                <!-- Populated by JS -->
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Examples 5.22, 5.23, 5.24 Write in Your Notes -> Check -->
+        <section class="lab-card" aria-labelledby="ex522-title">
+          <div class="lab-header">
+            <div>
+              <span class="page-anchor-badge">Examples 5.22 – 5.24</span>
+              <h3 id="ex522-title" style="display:inline-block; margin-left:0.5rem;">Write in Your Notes → Check</h3>
+            </div>
+            <span class="page-anchor-outline">p. 123</span>
+          </div>
+
+          <div class="def-grid def-grid--three">
+            <!-- Example 5.22 -->
+            <div>
+              <h4>Example 5.22 · Floor $\lfloor x \rfloor$</h4>
+              <table class="blank-table">
+                <thead><tr><th>Expression</th><th>Your Value</th><th></th></tr></thead>
+                <tbody id="tbody-ex522">
+                  <tr><td>a) $\lfloor 3.8 \rfloor$</td><td><span class="mono"><strong>3</strong></span></td><td><span class="status-chip status-chip--pass">Model</span></td></tr>
+                  <tr><td>b) $\lfloor 3 \rfloor$</td><td><label for="ans-522b" class="mono" style="position:absolute;left:-9999px;">5.22b</label><input id="ans-522b" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(3)">Test</button></td></tr>
+                  <tr><td>c) $\lfloor -3.8 \rfloor$</td><td><label for="ans-522c" class="mono" style="position:absolute;left:-9999px;">5.22c</label><input id="ans-522c" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(-3.8)">Test</button></td></tr>
+                  <tr><td>d) $\lfloor -3 \rfloor$</td><td><label for="ans-522d" class="mono" style="position:absolute;left:-9999px;">5.22d</label><input id="ans-522d" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(-3)">Test</button></td></tr>
+                  <tr><td>e) $\lfloor 7.1 + 8.2 \rfloor$</td><td><span class="mono"><strong>15</strong></span></td><td><span class="status-chip status-chip--pass">Model</span></td></tr>
+                  <tr><td>f) $\lfloor 5.6 - 9.8 \rfloor$</td><td><label for="ans-522f" class="mono" style="position:absolute;left:-9999px;">5.22f</label><input id="ans-522f" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(-4.2)">Test</button></td></tr>
+                </tbody>
+              </table>
+              <div style="margin-top:0.75rem;">
+                <button type="button" class="btn btn--sm" onclick="checkGroup('522')">Check Ex. 5.22</button>
+              </div>
+              <div id="fb-522"></div>
+            </div>
+
+            <!-- Example 5.23 -->
+            <div>
+              <h4>Example 5.23 · Ceiling $\lceil x \rceil$</h4>
+              <table class="blank-table">
+                <thead><tr><th>Expression</th><th>Your Value</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td>a) $\lceil 3 \rceil$</td><td><span class="mono"><strong>3</strong></span></td><td><span class="status-chip status-chip--pass">Model</span></td></tr>
+                  <tr><td>b) $\lceil 3.8 \rceil$</td><td><label for="ans-523b" class="mono" style="position:absolute;left:-9999px;">5.23b</label><input id="ans-523b" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(3.8)">Test</button></td></tr>
+                  <tr><td>c) $\lceil -3 \rceil$</td><td><label for="ans-523c" class="mono" style="position:absolute;left:-9999px;">5.23c</label><input id="ans-523c" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(-3)">Test</button></td></tr>
+                  <tr><td>d) $\lceil -3.5 \rceil$</td><td><label for="ans-523d" class="mono" style="position:absolute;left:-9999px;">5.23d</label><input id="ans-523d" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(-3.5)">Test</button></td></tr>
+                  <tr><td>e) $\lceil 3.3 + 4.5 \rceil$</td><td><label for="ans-523e" class="mono" style="position:absolute;left:-9999px;">5.23e</label><input id="ans-523e" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(7.8)">Test</button></td></tr>
+                  <tr><td>f) $\lceil 2.3 - \pi \rceil$</td><td><label for="ans-523f" class="mono" style="position:absolute;left:-9999px;">5.23f</label><input id="ans-523f" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(-0.84)">Test</button></td></tr>
+                </tbody>
+              </table>
+              <div style="margin-top:0.75rem;">
+                <button type="button" class="btn btn--sm" onclick="checkGroup('523')">Check Ex. 5.23</button>
+              </div>
+              <div id="fb-523"></div>
+            </div>
+
+            <!-- Example 5.24 -->
+            <div>
+              <h4>Example 5.24 · $\operatorname{trunc}(x)$</h4>
+              <table class="blank-table">
+                <thead><tr><th>Expression</th><th>Your Value</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td>a) $\operatorname{trunc}(e^1)$</td><td><label for="ans-524a" class="mono" style="position:absolute;left:-9999px;">5.24a</label><input id="ans-524a" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(2.7183)">Test</button></td></tr>
+                  <tr><td>b) $\operatorname{trunc}(0.01)$</td><td><label for="ans-524b" class="mono" style="position:absolute;left:-9999px;">5.24b</label><input id="ans-524b" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(0.01)">Test</button></td></tr>
+                  <tr><td>c) $\operatorname{trunc}(-32.7999)$</td><td><label for="ans-524c" class="mono" style="position:absolute;left:-9999px;">5.24c</label><input id="ans-524c" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(-32.7999)">Test</button></td></tr>
+                  <tr><td>d) $\operatorname{trunc}(\pi)$</td><td><label for="ans-524d" class="mono" style="position:absolute;left:-9999px;">5.24d</label><input id="ans-524d" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(3.1416)">Test</button></td></tr>
+                  <tr><td>e) $\operatorname{trunc}(-6.05)$</td><td><label for="ans-524e" class="mono" style="position:absolute;left:-9999px;">5.24e</label><input id="ans-524e" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(-6.05)">Test</button></td></tr>
+                  <tr><td>f) $\operatorname{trunc}\!\left(\frac{22}{9}\right)$</td><td><label for="ans-524f" class="mono" style="position:absolute;left:-9999px;">5.24f</label><input id="ans-524f" class="inline-ans" type="text" inputmode="numeric"></td><td><button type="button" class="btn btn--secondary btn--sm" onclick="setVnlValue(2.4444)">Test</button></td></tr>
+                </tbody>
+              </table>
+              <div style="margin-top:0.75rem;">
+                <button type="button" class="btn btn--sm" onclick="checkGroup('524')">Check Ex. 5.24</button>
+              </div>
+              <div id="fb-524"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step-by-Step Peel-Back Checker for Examples 5.25 & 5.26 -->
+        <section class="lab-card" aria-labelledby="peel-title">
+          <div class="lab-header">
+            <div>
+              <span class="page-anchor-badge">Examples 5.25 &amp; 5.26</span>
+              <h3 id="peel-title" style="display:inline-block; margin-left:0.5rem;">Step-by-Step Peel-Back Checker</h3>
+            </div>
+            <span class="page-anchor-outline">p. 124</span>
+          </div>
+          <p style="margin-top:0; color:var(--on-surface-variant);">Evaluate nested special functions from the <strong>inside out</strong>. Work through each step in your notes first, then peel back one layer at a time.</p>
+
+          <div class="peel-grid">
+            <!-- Example 5.25 -->
+            <article class="peel-card">
+              <div class="callout-header">
+                <span class="callout-tag" style="color:var(--primary);">Example 5.25</span>
+                <span class="page-anchor-outline">p. 124</span>
+              </div>
+              <div class="peel-expr">
+                $$\operatorname{trunc}\!\left[\left(\frac{\lfloor -8.3 \rfloor \times \lceil 10.0 \rceil}{\lceil -4.57 \rceil}\right)^{\lfloor 3.06 \rfloor}\right]$$
+              </div>
+              <div class="peel-steps" id="peel-steps-525"></div>
+              <div class="field-row" style="margin-top:0.75rem;">
+                <button type="button" class="btn btn--sm" id="peel-btn-525" onclick="peelNextStep('525')">Peel Next Layer (0 / 4)</button>
+                <button type="button" class="btn btn--secondary btn--sm" onclick="resetPeel('525')">Reset</button>
+              </div>
+            </article>
+
+            <!-- Example 5.26 -->
+            <article class="peel-card">
+              <div class="callout-header">
+                <span class="callout-tag" style="color:var(--primary);">Example 5.26</span>
+                <span class="page-anchor-outline">p. 124</span>
+              </div>
+              <div class="peel-expr">
+                $$\left\lceil\frac{\lfloor -17.8 + 1.9 \rfloor - \lceil 1.4 + \operatorname{trunc}(-2.7) \rceil}{\lfloor -2.7 \rfloor}\right\rceil$$
+              </div>
+              <div class="peel-steps" id="peel-steps-526"></div>
+              <div class="field-row" style="margin-top:0.75rem;">
+                <button type="button" class="btn btn--sm" id="peel-btn-526" onclick="peelNextStep('526')">Peel Next Layer (0 / 4)</button>
+                <button type="button" class="btn btn--secondary btn--sm" onclick="resetPeel('526')">Reset</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <div class="section-footer-nav">
+          <button type="button" class="btn btn--secondary" onclick="switchTab('part-a')">← Back to Part A</button>
+          <button type="button" class="btn" onclick="switchTab('practice')">Go to Practice &amp; Homework: Exercise 5.4 →</button>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PRACTICE & HOMEWORK TAB: EXERCISE 5.4                     -->
+      <!-- ========================================================= -->
+      <section id="section-practice" class="module-section" aria-labelledby="heading-practice" hidden>
+        <div class="section-heading-row">
+          <h2 id="heading-practice">Practice &amp; Homework — Exercise 5.4</h2>
+          <span class="page-anchor-outline">Lecture Notes pp. 124–126</span>
+        </div>
+
+        <div class="exercise-list">
+          <!-- Question 1 -->
+          <article class="ex-card" id="ex-card-q1">
+            <div class="callout-header">
+              <span class="callout-tag" style="color:var(--primary);">Exercise 5.4 · Question 1</span>
+              <span class="page-anchor-outline">p. 125</span>
+            </div>
+            <p>Sketch the function $f = \{(x, y) \mid y = 3x + 3,\ x, y \in \mathbb{Z}^+\}$. Determine whether $f$ is a one-to-one function and an onto function. State the reason for your answer.</p>
+            <div class="notes-form-grid" style="margin-top:0.75rem;">
+              <div class="field-group">
+                <label for="q1-1to1">Is $f$ one-to-one?</label>
+                <select id="q1-1to1" class="select-input">
+                  <option value="">Choose…</option>
+                  <option value="yes">Yes, one-to-one</option>
+                  <option value="no">No, not one-to-one</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="q1-onto">Is $f$ onto?</label>
+                <select id="q1-onto" class="select-input">
+                  <option value="">Choose…</option>
+                  <option value="yes">Yes, onto</option>
+                  <option value="no">No, not onto</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <button type="button" class="btn" onclick="checkExQ1()">Check Final Value</button>
+              <button type="button" class="btn btn--amber" onclick="toggleHint('hint-q1')">Step-by-Step Hint &amp; Sketch</button>
+            </div>
+            <div id="fb-q1"></div>
+            <div id="hint-q1" class="hint-box" hidden>
+              <p><strong>Step 1 (Sample Points):</strong> Since $x \in \mathbb{Z}^+ = \{1, 2, 3, \dots\}$, plot discrete dots $(1, 6), (2, 9), (3, 12), (4, 15), \dots$ (do not connect them with a continuous line).</p>
+              <p><strong>Step 2 (One-to-One):</strong> If $3x_1 + 3 = 3x_2 + 3$, then $3x_1 = 3x_2 \implies x_1 = x_2$. Every horizontal line hits at most $1$ dot.</p>
+              <p><strong>Step 3 (Onto):</strong> Codomain is $\mathbb{Z}^+ = \{1, 2, 3, 4, 5, 6, \dots\}$, while $R_f = \{6, 9, 12, \dots\}$. Values like $1, 2, 3, 4, 5, 7, 8 \in \mathbb{Z}^+$ have no preimage in $\mathbb{Z}^+$.</p>
+              <svg class="mini-sketch-svg" viewBox="0 0 240 160" role="img" aria-label="Discrete sketch of y = 3x + 3 for positive integers">
+                <line x1="30" y1="135" x2="225" y2="135" class="svg-axis"/>
+                <line x1="30" y1="135" x2="30" y2="12" class="svg-axis"/>
+                <text x="218" y="150" class="svg-tick-text">x</text>
+                <text x="15" y="20" class="svg-tick-text">y</text>
+                <circle cx="70" cy="100" r="4.5" class="svg-dot"/>
+                <text x="77" y="103" class="svg-tick-text">(1,6)</text>
+                <circle cx="110" cy="76" r="4.5" class="svg-dot"/>
+                <text x="117" y="79" class="svg-tick-text">(2,9)</text>
+                <circle cx="150" cy="52" r="4.5" class="svg-dot"/>
+                <text x="157" y="55" class="svg-tick-text">(3,12)</text>
+                <circle cx="190" cy="28" r="4.5" class="svg-dot"/>
+                <text x="197" y="31" class="svg-tick-text">(4,15)</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Question 2 -->
+          <article class="ex-card" id="ex-card-q2">
+            <div class="callout-header">
+              <span class="callout-tag" style="color:var(--primary);">Exercise 5.4 · Question 2</span>
+              <span class="page-anchor-outline">p. 125</span>
+            </div>
+            <p>Given the function $g: \mathbb{R}^+ \to \mathbb{R}$ defined by $g(x) = \sqrt{x}$: (a) state the domain and codomain, (b) sketch the graph, (c) determine if $g$ is one-to-one, and (d) determine if $g$ is onto.</p>
+            <div class="notes-form-grid" style="margin-top:0.75rem;">
+              <div class="field-group">
+                <label for="q2-domain">(a) Domain of $g$</label>
+                <select id="q2-domain" class="select-input">
+                  <option value="">Choose…</option>
+                  <option value="R+">R+ = (0, +∞)</option>
+                  <option value="R">R = (-∞, +∞)</option>
+                  <option value="Z+">Z+</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="q2-codomain">(a) Codomain of $g$</label>
+                <select id="q2-codomain" class="select-input">
+                  <option value="">Choose…</option>
+                  <option value="R+">R+ = (0, +∞)</option>
+                  <option value="R">R = (-∞, +∞)</option>
+                  <option value="[0,+inf)">[0, +∞)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="q2-1to1">(c) One-to-One?</label>
+                <select id="q2-1to1" class="select-input">
+                  <option value="">Choose…</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="q2-onto">(d) Onto?</label>
+                <select id="q2-onto" class="select-input">
+                  <option value="">Choose…</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <button type="button" class="btn" onclick="checkExQ2()">Check Final Value</button>
+              <button type="button" class="btn btn--amber" onclick="toggleHint('hint-q2')">Step-by-Step Hint &amp; Sketch</button>
+            </div>
+            <div id="fb-q2"></div>
+            <div id="hint-q2" class="hint-box" hidden>
+              <p><strong>Step 1:</strong> From $g: \mathbb{R}^+ \to \mathbb{R}$, the domain is $\mathbb{R}^+ = (0, +\infty)$ and the codomain is $\mathbb{R}$.</p>
+              <p><strong>Step 2 (One-to-One):</strong> If $\sqrt{x_1} = \sqrt{x_2}$ for $x_1, x_2 > 0$, squaring gives $x_1 = x_2$. Horizontal lines cross at most once.</p>
+              <p><strong>Step 3 (Onto):</strong> Since $\sqrt{x} > 0$ for all $x \in \mathbb{R}^+$, the range is $(0, +\infty) \ne \mathbb{R}$. Negative numbers (e.g. $y = -2$) are never reached.</p>
+              <svg class="mini-sketch-svg" viewBox="0 0 240 160" role="img" aria-label="Sketch of g(x) = sqrt(x) on positive real numbers">
+                <line x1="35" y1="110" x2="225" y2="110" class="svg-axis"/>
+                <line x1="35" y1="150" x2="35" y2="15" class="svg-axis"/>
+                <path d="M 35 110 Q 75 60 215 32" class="svg-curve"/>
+                <circle cx="35" cy="110" r="3.5" fill="var(--background)" stroke="var(--purple)" stroke-width="2"/>
+                <text x="150" y="32" class="svg-tick-text">g(x)=√x</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- Question 3(a) -->
+          <article class="ex-card" id="ex-card-q3a">
+            <div class="callout-header">
+              <span class="callout-tag" style="color:var(--primary);">Exercise 5.4 · Question 3(a)</span>
+              <span class="page-anchor-outline">p. 126</span>
+            </div>
+            <p>Evaluate: $$\left\lfloor \frac{\lceil -4.53 \rceil \times \operatorname{trunc}(7.001)}{\sqrt{13}} \right\rfloor^{\lceil 2.2 \rceil}$$</p>
+            <div class="field-row" style="margin-top:0.75rem;">
+              <div class="field-group" style="max-width: 240px;">
+                <label for="ans-q3a">Final Value for 3(a)</label>
+                <input type="text" id="ans-q3a" class="text-input" inputmode="numeric">
+              </div>
+              <button type="button" class="btn" onclick="checkQ3('a')">Check Final Value</button>
+              <button type="button" class="btn btn--amber" onclick="toggleHint('hint-q3a')">Step-by-Step Hint</button>
+            </div>
+            <div id="fb-q3a"></div>
+            <div id="hint-q3a" class="hint-box" hidden>
+              <p><strong>Step 1:</strong> $\lceil -4.53 \rceil = -4$, $\operatorname{trunc}(7.001) = 7$, and $\lceil 2.2 \rceil = 3$.</p>
+              <p><strong>Step 2:</strong> Compute inside the outer floor: $\frac{-4 \times 7}{\sqrt{13}} = \frac{-28}{3.6056\dots} \approx -7.7658$.</p>
+              <p><strong>Step 3:</strong> Apply the outer floor: $\lfloor -7.7658 \rfloor = -8$. Now compute $(-8)^3$.</p>
+            </div>
+          </article>
+
+          <!-- Question 3(b) -->
+          <article class="ex-card" id="ex-card-q3b">
+            <div class="callout-header">
+              <span class="callout-tag" style="color:var(--primary);">Exercise 5.4 · Question 3(b)</span>
+              <span class="page-anchor-outline">p. 126</span>
+            </div>
+            <p>Evaluate: $$\frac{\operatorname{trunc}(2.44 + 4.63) - \lceil \pi \rceil}{\lceil 8.001 - 3.5 \rceil}$$</p>
+            <div class="field-row" style="margin-top:0.75rem;">
+              <div class="field-group" style="max-width: 240px;">
+                <label for="ans-q3b">Final Value for 3(b) (fraction or decimal)</label>
+                <input type="text" id="ans-q3b" class="text-input">
+              </div>
+              <button type="button" class="btn" onclick="checkQ3('b')">Check Final Value</button>
+              <button type="button" class="btn btn--amber" onclick="toggleHint('hint-q3b')">Step-by-Step Hint</button>
+            </div>
+            <div id="fb-q3b"></div>
+            <div id="hint-q3b" class="hint-box" hidden>
+              <p><strong>Step 1:</strong> $\operatorname{trunc}(2.44 + 4.63) = \operatorname{trunc}(7.07) = 7$.</p>
+              <p><strong>Step 2:</strong> $\lceil \pi \rceil = \lceil 3.1416\dots \rceil = 4$, and $\lceil 8.001 - 3.5 \rceil = \lceil 4.501 \rceil = 5$.</p>
+              <p><strong>Step 3:</strong> Combine $\frac{7 - 4}{5}$.</p>
+            </div>
+          </article>
+
+          <!-- Question 3(c) -->
+          <article class="ex-card" id="ex-card-q3c">
+            <div class="callout-header">
+              <span class="callout-tag" style="color:var(--primary);">Exercise 5.4 · Question 3(c)</span>
+              <span class="page-anchor-outline">p. 126</span>
+            </div>
+            <p>Evaluate: $$\left(\frac{\lceil 5.98 \times \lceil -3.67 \rceil \rceil}{\operatorname{trunc}\!\left(\sqrt[3]{-8.99}\right)}\right)^{\lceil 5.0 \rceil}$$</p>
+            <div class="field-row" style="margin-top:0.75rem;">
+              <div class="field-group" style="max-width: 260px;">
+                <label for="ans-q3c">Final Value for 3(c) (exact fraction or decimal)</label>
+                <input type="text" id="ans-q3c" class="text-input">
+              </div>
+              <button type="button" class="btn" onclick="checkQ3('c')">Check Final Value</button>
+              <button type="button" class="btn btn--amber" onclick="toggleHint('hint-q3c')">Step-by-Step Hint</button>
+            </div>
+            <div id="fb-q3c"></div>
+            <div id="hint-q3c" class="hint-box" hidden>
+              <p><strong>Step 1:</strong> $\lceil -3.67 \rceil = -3$, so $5.98 \times (-3) = -17.94$, and $\lceil -17.94 \rceil = -17$.</p>
+              <p><strong>Step 2:</strong> $\sqrt[3]{-8.99} \approx -2.079$, so $\operatorname{trunc}(\sqrt[3]{-8.99}) = -2$. Also $\lceil 5.0 \rceil = 5$.</p>
+              <p><strong>Step 3:</strong> Compute $\left(\frac{-17}{-2}\right)^5 = (8.5)^5$.</p>
+            </div>
+          </article>
+
+          <!-- Question 3(d) -->
+          <article class="ex-card" id="ex-card-q3d">
+            <div class="callout-header">
+              <span class="callout-tag" style="color:var(--primary);">Exercise 5.4 · Question 3(d)</span>
+              <span class="page-anchor-outline">p. 126</span>
+            </div>
+            <p>Evaluate: $$\frac{\lfloor 3.7 - 5.9 \rfloor \times (4.72 + \lceil 0.01 \rceil)}{\lfloor \sqrt[3]{17.8} \rfloor^{\operatorname{trunc}(5.01)}}$$</p>
+            <div class="field-row" style="margin-top:0.75rem;">
+              <div class="field-group" style="max-width: 260px;">
+                <label for="ans-q3d">Final Value for 3(d) (fraction or decimal)</label>
+                <input type="text" id="ans-q3d" class="text-input">
+              </div>
+              <button type="button" class="btn" onclick="checkQ3('d')">Check Final Value</button>
+              <button type="button" class="btn btn--amber" onclick="toggleHint('hint-q3d')">Step-by-Step Hint</button>
+            </div>
+            <div id="fb-q3d"></div>
+            <div id="hint-q3d" class="hint-box" hidden>
+              <p><strong>Step 1:</strong> $\lfloor 3.7 - 5.9 \rfloor = \lfloor -2.2 \rfloor = -3$, and $\lceil 0.01 \rceil = 1 \implies 4.72 + 1 = 5.72$.</p>
+              <p><strong>Step 2:</strong> $\sqrt[3]{17.8} \approx 2.611 \implies \lfloor \sqrt[3]{17.8} \rfloor = 2$, and $\operatorname{trunc}(5.01) = 5 \implies 2^5 = 32$.</p>
+              <p><strong>Step 3:</strong> Compute $\frac{-3 \times 5.72}{32} = \frac{-17.16}{32}$.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-footer-nav">
+          <button type="button" class="btn btn--secondary" onclick="switchTab('part-b')">← Back to Part B</button>
+          <button type="button" class="btn btn--secondary" onclick="switchTab('part-a')">Jump to Part A</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="source-footer">
+      <span>Source Material: Ch5 Relations and Functions MAT210 2026 (Section 5.4, pp. 120–126)</span>
+      <span>Workshop Progress auto-saved via Notebook session state</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // STATE & DATA DEFINITIONS
+    // =========================================================================
+    const FN_EXAMPLES = {
+      1: {
+        id: 1,
+        label: `Example 5.21 No. 1: f(x) = x²`,
+        page: `p. 120`,
+        discrete: false,
+        xMin: -4, xMax: 4,
+        yMin: -4, yMax: 9,
+        cDefault: 4,
+        presets: [-2, 0, 1, 4],
+        domain: `R`,
+        codomain: `R`,
+        range: `[0,+inf)`,
+        oneToOne: `no`,
+        onto: `no`,
+        domainLabel: `ℝ = (-∞, +∞)`,
+        codomainLabel: `ℝ = (-∞, +∞)`,
+        rangeLabel: `[0, +∞)`,
+        hint: `Since f(-2) = 4 = f(2) with -2 ≠ 2, f is not one-to-one. Since x² ≥ 0 for all x ∈ ℝ, negative numbers in the codomain ℝ (like y = -2) are never reached, so f is not onto.`,
+        evalY: function(x) { return x * x; },
+        inCodomain: function(c) { return true; },
+        intersections: function(c) {
+          if (c < 0) return [];
+          if (Math.abs(c) < 1e-9) return [0];
+          const r = Math.sqrt(c);
+          return [-r, r];
+        },
+        yRangeBounds: function() { return [0, 9]; },
+        codomainBounds: function() { return [-4, 9]; }
+      },
+      2: {
+        id: 2,
+        label: `Example 5.21 No. 2: g(x) = 2x - 7`,
+        page: `p. 121`,
+        discrete: false,
+        xMin: -2, xMax: 8,
+        yMin: -9, yMax: 8,
+        cDefault: 1,
+        presets: [-7, -3, 1, 5],
+        domain: `R`,
+        codomain: `R`,
+        range: `R`,
+        oneToOne: `yes`,
+        onto: `yes`,
+        domainLabel: `ℝ = (-∞, +∞)`,
+        codomainLabel: `ℝ = (-∞, +∞)`,
+        rangeLabel: `ℝ = (-∞, +∞)`,
+        hint: `For any x₁, x₂ ∈ ℝ, 2x₁ - 7 = 2x₂ - 7 implies x₁ = x₂ (one-to-one). For every y ∈ ℝ, x = (y + 7)/2 ∈ ℝ gives g(x) = y, so R_g = ℝ = Codomain (onto).`,
+        evalY: function(x) { return 2 * x - 7; },
+        inCodomain: function(c) { return true; },
+        intersections: function(c) { return [(c + 7) / 2]; },
+        yRangeBounds: function() { return [-9, 8]; },
+        codomainBounds: function() { return [-9, 8]; }
+      },
+      3: {
+        id: 3,
+        label: `Example 5.21 No. 3: h(x) = 2x + 1 (Z → Z)`,
+        page: `p. 122`,
+        discrete: true,
+        xMin: -4.5, xMax: 4.5,
+        yMin: -7, yMax: 9,
+        cDefault: 3,
+        presets: [-3, 0, 2, 3, 5],
+        domain: `Z`,
+        codomain: `Z`,
+        range: `odd`,
+        oneToOne: `yes`,
+        onto: `no`,
+        domainLabel: `ℤ = {…, -2, -1, 0, 1, 2, …}`,
+        codomainLabel: `ℤ = {…, -2, -1, 0, 1, 2, …}`,
+        rangeLabel: `Odd integers {…, -3, -1, 1, 3, …}`,
+        hint: `Every integer input gives a distinct odd integer (2x₁ + 1 = 2x₂ + 1 ⇒ x₁ = x₂), so h is one-to-one. However, even integers in Codomain ℤ (such as y = 0 or y = 2) are never hit because 2x + 1 is always odd, so h is not onto.`,
+        evalY: function(x) { return 2 * x + 1; },
+        inCodomain: function(c) { return Math.abs(c - Math.round(c)) < 1e-6; },
+        intersections: function(c) {
+          const x = (c - 1) / 2;
+          if (Math.abs(x - Math.round(x)) < 1e-6) return [Math.round(x)];
+          return [];
+        },
+        yRangeBounds: function() { return [-7, 9]; },
+        codomainBounds: function() { return [-7, 9]; }
+      },
+      4: {
+        id: 4,
+        label: `Example 5.21 No. 4: k(x) = 2x² - 1 (R → [-1, +∞))`,
+        page: `p. 122`,
+        discrete: false,
+        xMin: -3.5, xMax: 3.5,
+        yMin: -4, yMax: 9,
+        cDefault: 1,
+        presets: [-2, -1, 1, 7],
+        domain: `R`,
+        codomain: `[-1,+inf)`,
+        range: `[-1,+inf)`,
+        oneToOne: `no`,
+        onto: `yes`,
+        domainLabel: `ℝ = (-∞, +∞)`,
+        codomainLabel: `[-1, +∞)`,
+        rangeLabel: `[-1, +∞)`,
+        hint: `k(-1) = 1 = k(1) with -1 ≠ 1, so k is not one-to-one. Since x² ≥ 0 ⇒ 2x² - 1 ≥ -1, the range is [-1, +∞), which matches the declared codomain [-1, +∞) exactly—so k is onto!`,
+        evalY: function(x) { return 2 * x * x - 1; },
+        inCodomain: function(c) { return c >= -1 - 1e-9; },
+        intersections: function(c) {
+          if (c < -1 - 1e-9) return [];
+          const val = (c + 1) / 2;
+          if (val <= 1e-9) return [0];
+          const r = Math.sqrt(val);
+          return [-r, r];
+        },
+        yRangeBounds: function() { return [-1, 9]; },
+        codomainBounds: function() { return [-1, 9]; }
+      }
+    };
+
+    const GROUP_ANSWERS = {
+      '522': {
+        'ans-522b': 3,
+        'ans-522c': -4,
+        'ans-522d': -3,
+        'ans-522f': -5
+      },
+      '523': {
+        'ans-523b': 4,
+        'ans-523c': -3,
+        'ans-523d': -3,
+        'ans-523e': 8,
+        'ans-523f': 0
+      },
+      '524': {
+        'ans-524a': 2,
+        'ans-524b': 0,
+        'ans-524c': -32,
+        'ans-524d': 3,
+        'ans-524e': -6,
+        'ans-524f': 2
+      }
+    };
+
+    const PEEL_DATA = {
+      '525': [
+        `Layer 1 (Innermost special functions): $\\lfloor -8.3 \\rfloor = -9$, $\\lceil 10.0 \\rceil = 10$, $\\lceil -4.57 \\rceil = -4$, and $\\lfloor 3.06 \\rfloor = 3$.`,
+        `Layer 2 (Fraction inside brackets): $\\dfrac{-9 \\times 10}{-4} = \\dfrac{-90}{-4} = 22.5$.`,
+        `Layer 3 (Raise to exponent): $(22.5)^3 = 11390.625$.`,
+        `Final Step (Outer truncation): $\\operatorname{trunc}(11390.625) = 11390$.`
+      ],
+      '526': [
+        `Layer 1 (Innermost sums & truncation): $-17.8 + 1.9 = -15.9$, and $\\operatorname{trunc}(-2.7) = -2$, so $1.4 + (-2) = -0.6$.`,
+        `Layer 2 (Floor & ceiling): $\\lfloor -15.9 \\rfloor = -16$, $\\lceil -0.6 \\rceil = 0$, and $\\lfloor -2.7 \\rfloor = -3$.`,
+        `Layer 3 (Simplify fraction): $\\dfrac{-16 - 0}{-3} = \\dfrac{-16}{-3} = \\dfrac{16}{3}$.`,
+        `Final Step (Outer ceiling function): $\\lceil\\dfrac{16}{3}\\rceil = \\lceil 5.333... \\rceil =5$.`
+      ]
+    };
+
+    const appState = {
+      activeTab: 'part-a',
+      showAll: false,
+      activeFnId: 1,
+      cVal: 4,
+      overlays: { domain: true, codomain: true, range: true },
+      vnlX: -3.8,
+      snipped: true,
+      peelIndex: { '525': 0, '526': 0 },
+      completed: {},
+      savedInputs: {}
+    };
+
+    const TOTAL_CHECKS = 15;
+
+    // =========================================================================
+    // RENDER MATH HELPER
+    // =========================================================================
+    function renderMathIn(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      try {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {
+        // Safe fallback if KaTeX fails
+      }
+    }
+
+    // =========================================================================
+    // PERSISTENCE HELPERS (notebookAppApi)
+    // =========================================================================
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Ignore persistence error outside host
+      }
+    }
+
+    function updateProgressUI() {
+      const doneCount = Object.keys(appState.completed).filter(function(k) { return appState.completed[k]; }).length;
+      const pill = document.getElementById('progress-counter');
+      if (pill) {
+        pill.textContent = `Completed: ${doneCount} / ${TOTAL_CHECKS}`;
+      }
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Click again to reset`;
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Reset Progress`;
+      appState.completed = {};
+      appState.savedInputs = {};
+      appState.peelIndex = { '525': 0, '526': 0 };
+
+      const inputIds = [
+        'ans-522b','ans-522c','ans-522d','ans-522f',
+        'ans-523b','ans-523c','ans-523d','ans-523e','ans-523f',
+        'ans-524a','ans-524b','ans-524c','ans-524d','ans-524e','ans-524f',
+        'ans-q3a','ans-q3b','ans-q3c','ans-q3d',
+        'note-domain','note-codomain','note-range','note-one-to-one','note-onto',
+        'q1-1to1','q1-onto','q2-domain','q2-codomain','q2-1to1','q2-onto'
+      ];
+      inputIds.forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = '';
+          el.classList.remove('is-correct', 'is-wrong');
+        }
+      });
+      ['fb-522','fb-523','fb-524','fb-q1','fb-q2','fb-q3a','fb-q3b','fb-q3c','fb-q3d','fn-notes-feedback'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+      ['ex-card-q1','ex-card-q2','ex-card-q3a','ex-card-q3b','ex-card-q3c','ex-card-q3d'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('ex-card--done');
+      });
+      renderPeel('525');
+      renderPeel('526');
+      updateNotesBoxStatus();
+      updateProgressUI();
+      saveAppState();
+    }
+
+    // =========================================================================
+    // TAB & VIEW NAVIGATION
+    // =========================================================================
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      appState.showAll = false;
+      const showBtn = document.getElementById('show-all-btn');
+      if (showBtn) {
+        showBtn.setAttribute('aria-pressed', 'false');
+        showBtn.textContent = `View All Sections`;
+      }
+      applyTabVisibility();
+      saveAppState();
+    }
+
+    function toggleShowAll() {
+      appState.showAll = !appState.showAll;
+      const showBtn = document.getElementById('show-all-btn');
+      if (showBtn) {
+        showBtn.setAttribute('aria-pressed', appState.showAll ? 'true' : 'false');
+        showBtn.textContent = appState.showAll ? `Tabbed View` : `View All Sections`;
+      }
+      applyTabVisibility();
+      saveAppState();
+    }
+
+    function applyTabVisibility() {
+      const map = {
+        'part-a': 'section-part-a',
+        'part-b': 'section-part-b',
+        'practice': 'section-practice'
+      };
+      Object.keys(map).forEach(function(key) {
+        const sec = document.getElementById(map[key]);
+        const btn = document.getElementById(`tab-${key}`);
+        const isActive = appState.activeTab === key;
+        if (sec) sec.hidden = !appState.showAll && !isActive;
+        if (btn) btn.setAttribute('aria-selected', (!appState.showAll && isActive) ? 'true' : 'false');
+      });
+    }
+
+    // =========================================================================
+    // PART A: FUNCTION GRAPH EXPLORER
+    // =========================================================================
+    function selectExampleFn(fnId) {
+      appState.activeFnId = fnId;
+      const fn = FN_EXAMPLES[fnId];
+      if (!fn) return;
+
+      [1, 2, 3, 4].forEach(function(id) {
+        const b = document.getElementById(`fn-btn-${id}`);
+        if (b) b.setAttribute('aria-pressed', id === fnId ? 'true' : 'false');
+      });
+
+      const pageBadge = document.getElementById('active-fn-page');
+      if (pageBadge) pageBadge.textContent = fn.page;
+
+      const slider = document.getElementById('hline-slider');
+      const num = document.getElementById('hline-number');
+      appState.cVal = fn.cDefault;
+      if (slider) {
+        slider.min = String(fn.yMin);
+        slider.max = String(fn.yMax);
+        slider.step = fn.discrete ? '1' : '0.5';
+        slider.value = String(fn.cDefault);
+      }
+      if (num) {
+        num.min = String(fn.yMin);
+        num.max = String(fn.yMax);
+        num.step = fn.discrete ? '1' : '0.5';
+        num.value = String(fn.cDefault);
+      }
+
+      renderCPresets(fn);
+      updateNotesBoxForFn(fn);
+      renderFnGraph();
+      saveAppState();
+    }
+
+    function renderCPresets(fn) {
+      const container = document.getElementById('fn-c-presets');
+      if (!container) return;
+      container.innerHTML = fn.presets.map(function(val) {
+        return `<button type="button" class="preset-btn" onclick="setCValue(${val})">y = ${val}</button>`;
+      }).join('');
+    }
+
+    function setCValue(val) {
+      appState.cVal = Number(val);
+      const slider = document.getElementById('hline-slider');
+      const num = document.getElementById('hline-number');
+      if (slider) slider.value = String(appState.cVal);
+      if (num) num.value = String(appState.cVal);
+      renderFnGraph();
+      saveAppState();
+    }
+
+    function syncCFromSlider(val) {
+      const numVal = parseFloat(val);
+      if (isNaN(numVal)) return;
+      appState.cVal = numVal;
+      const numInput = document.getElementById('hline-number');
+      if (numInput) numInput.value = String(numVal);
+      renderFnGraph();
+      saveAppState();
+    }
+
+    function syncCFromNumber(val) {
+      const numVal = parseFloat(val);
+      if (isNaN(numVal)) return;
+      const fn = FN_EXAMPLES[appState.activeFnId];
+      const clamped = Math.max(fn.yMin, Math.min(fn.yMax, numVal));
+      appState.cVal = clamped;
+      const slider = document.getElementById('hline-slider');
+      if (slider) slider.value = String(clamped);
+      renderFnGraph();
+      saveAppState();
+    }
+
+    function toggleOverlay() {
+      const d = document.getElementById('ov-domain');
+      const c = document.getElementById('ov-codomain');
+      const r = document.getElementById('ov-range');
+      appState.overlays.domain = d ? d.checked : true;
+      appState.overlays.codomain = c ? c.checked : true;
+      appState.overlays.range = r ? r.checked : true;
+      renderFnGraph();
+      saveAppState();
+    }
+
+    function renderFnGraph() {
+      const svg = document.getElementById('fn-svg');
+      const fn = FN_EXAMPLES[appState.activeFnId];
+      if (!svg || !fn) return;
+
+      const W = 560, H = 400;
+      const padL = 86, padR = 26, padT = 24, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      function mapX(x) {
+        return padL + ((x - fn.xMin) / (fn.xMax - fn.xMin)) * plotW;
+      }
+      function mapY(y) {
+        return padT + ((fn.yMax - y) / (fn.yMax - fn.yMin)) * plotH;
+      }
+
+      const x0 = mapX(0);
+      const y0 = mapY(0);
+      let parts = [];
+
+      // Grid lines
+      const xStart = Math.ceil(fn.xMin);
+      const xEnd = Math.floor(fn.xMax);
+      for (let gx = xStart; gx <= xEnd; gx++) {
+        const px = mapX(gx);
+        parts.push(`<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${H - padB}" class="svg-grid"/>`);
+        if (gx !== 0) {
+          parts.push(`<text x="${px.toFixed(1)}" y="${Math.min(H - padB + 14, y0 + 15).toFixed(1)}" text-anchor="middle" class="svg-tick-text">${gx}</text>`);
+        }
+      }
+      const yStart = Math.ceil(fn.yMin);
+      const yEnd = Math.floor(fn.yMax);
+      for (let gy = yStart; gy <= yEnd; gy++) {
+        const py = mapY(gy);
+        parts.push(`<line x1="${padL}" y1="${py.toFixed(1)}" x2="${W - padR}" y2="${py.toFixed(1)}" class="svg-grid"/>`);
+        if (gy !== 0 && gy % 2 === 0 || (fn.discrete && gy !== 0 && Math.abs(gy) <= 7 && gy % 2 !== 0)) {
+          if (gy % 2 === 0 || Math.abs(gy) === 1 || Math.abs(gy) === 3 || Math.abs(gy) === 5) {
+            parts.push(`<text x="${(x0 - 6).toFixed(1)}" y="${(py + 3.5).toFixed(1)}" text-anchor="end" class="svg-tick-text">${gy}</text>`);
+          }
+        }
+      }
+
+      // Left Gutter Overlays: Codomain B and Range R_f
+      if (appState.overlays.codomain) {
+        parts.push(`<text x="20" y="14" text-anchor="middle" class="svg-gutter-title">Codomain B</text>`);
+        if (fn.discrete) {
+          parts.push(`<rect x="12" y="${padT}" width="16" height="${plotH}" class="svg-codomain-band" opacity="0.35"/>`);
+          for (let gy = yStart; gy <= yEnd; gy++) {
+            parts.push(`<circle cx="20" cy="${mapY(gy).toFixed(1)}" r="3.5" class="svg-codomain-tick"/>`);
+          }
+        } else {
+          const bounds = fn.codomainBounds();
+          const topY = mapY(bounds[1]);
+          const botY = mapY(bounds[0]);
+          parts.push(`<rect x="12" y="${topY.toFixed(1)}" width="16" height="${Math.max(2, botY - topY).toFixed(1)}" class="svg-codomain-band"/>`);
+          if (fn.id === 4) {
+            parts.push(`<circle cx="20" cy="${botY.toFixed(1)}" r="3.5" class="svg-codomain-tick"/>`);
+          }
+        }
+      }
+
+      if (appState.overlays.range) {
+        parts.push(`<text x="58" y="14" text-anchor="middle" class="svg-gutter-title">Range Rf</text>`);
+        if (fn.discrete) {
+          for (let gy = yStart; gy <= yEnd; gy++) {
+            if (Math.abs(gy % 2) === 1) {
+              const py = mapY(gy);
+              parts.push(`<circle cx="58" cy="${py.toFixed(1)}" r="4" class="svg-range-dot"/>`);
+            }
+          }
+        } else {
+          const rBounds = fn.yRangeBounds();
+          const topY = mapY(rBounds[1]);
+          const botY = mapY(rBounds[0]);
+          parts.push(`<line x1="58" y1="${topY.toFixed(1)}" x2="58" y2="${botY.toFixed(1)}" class="svg-range-bar"/>`);
+          if (fn.id === 1 || fn.id === 4) {
+            parts.push(`<circle cx="58" cy="${botY.toFixed(1)}" r="4" class="svg-range-dot"/>`);
+            parts.push(`<line x1="58" y1="${botY.toFixed(1)}" x2="${x0.toFixed(1)}" y2="${botY.toFixed(1)}" class="svg-range-guide"/>`);
+          }
+        }
+      }
+
+      // Main Axes
+      parts.push(`<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" class="svg-axis"/>`);
+      parts.push(`<line x1="${x0.toFixed(1)}" y1="${padT}" x2="${x0.toFixed(1)}" y2="${H - padB}" class="svg-axis"/>`);
+      parts.push(`<text x="${W - padR + 6}" y="${(y0 + 4).toFixed(1)}" class="svg-axis-label">x</text>`);
+      parts.push(`<text x="${(x0 + 6).toFixed(1)}" y="${padT - 6}" class="svg-axis-label">y</text>`);
+
+      // Domain (A) Highlight along x-axis
+      if (appState.overlays.domain) {
+        if (fn.discrete) {
+          for (let gx = xStart; gx <= xEnd; gx++) {
+            const px = mapX(gx);
+            parts.push(`<circle cx="${px.toFixed(1)}" cy="${y0.toFixed(1)}" r="4" class="svg-domain-dot"/>`);
+            const yVal = fn.evalY(gx);
+            if (yVal >= fn.yMin && yVal <= fn.yMax) {
+              parts.push(`<line x1="${px.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${px.toFixed(1)}" y2="${mapY(yVal).toFixed(1)}" class="svg-domain-guide"/>`);
+            }
+          }
+        } else {
+          parts.push(`<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" class="svg-domain-bar" opacity="0.72"/>`);
+        }
+      }
+
+      // Function Curve or Discrete Dots in Deep Purple
+      if (fn.discrete) {
+        for (let gx = xStart; gx <= xEnd; gx++) {
+          const gy = fn.evalY(gx);
+          if (gy >= fn.yMin - 0.1 && gy <= fn.yMax + 0.1) {
+            const px = mapX(gx);
+            const py = mapY(gy);
+            parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" class="svg-dot"/>`);
+          }
+        }
+      } else {
+        const steps = 220;
+        let pathData = '';
+        let penDown = false;
+        for (let i = 0; i <= steps; i++) {
+          const x = fn.xMin + (i / steps) * (fn.xMax - fn.xMin);
+          const y = fn.evalY(x);
+          if (y >= fn.yMin - 0.15 && y <= fn.yMax + 0.15) {
+            const px = mapX(x).toFixed(1);
+            const py = mapY(Math.max(fn.yMin, Math.min(fn.yMax, y))).toFixed(1);
+            pathData += penDown ? ` L ${px} ${py}` : `M ${px} ${py}`;
+            penDown = true;
+          } else {
+            penDown = false;
+          }
+        }
+        parts.push(`<path d="${pathData}" class="svg-curve"/>`);
+      }
+
+      // Horizontal Test Line y = c
+      const c = appState.cVal;
+      const cy = mapY(c);
+      if (cy >= padT - 4 && cy <= H - padB + 4) {
+        parts.push(`<line x1="12" y1="${cy.toFixed(1)}" x2="${W - padR}" y2="${cy.toFixed(1)}" class="svg-hline"/>`);
+        parts.push(`<text x="${W - padR - 4}" y="${(cy - 6).toFixed(1)}" text-anchor="end" class="svg-hline-label">y = ${c}</text>`);
+      }
+
+      // Intersection Markers
+      const hits = fn.intersections(c);
+      hits.forEach(function(hx) {
+        if (hx >= fn.xMin && hx <= fn.xMax && c >= fn.yMin && c <= fn.yMax) {
+          const px = mapX(hx);
+          const py = mapY(c);
+          parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" class="svg-hit-dot"/>`);
+          const labelTxt = `(${Number(hx.toFixed(2))}, ${Number(c.toFixed(2))})`;
+          const tagY = py - 24 < padT ? py + 8 : py - 24;
+          const tagX = Math.min(W - padR - 74, Math.max(padL + 4, px - 32));
+          parts.push(`<rect x="${tagX.toFixed(1)}" y="${tagY.toFixed(1)}" width="68" height="17" rx="2" class="svg-hit-tag-bg"/>`);
+          parts.push(`<text x="${(tagX + 34).toFixed(1)}" y="${(tagY + 12).toFixed(1)}" text-anchor="middle" class="svg-hit-tag-text">${labelTxt}</text>`);
+        }
+      });
+
+      svg.innerHTML = parts.join('');
+      updateHlineReadout(fn, c, hits);
+    }
+
+    function updateHlineReadout(fn, c, hits) {
+      const box = document.getElementById('hline-readout');
+      if (!box) return;
+      const inCod = fn.inCodomain(c);
+      const hitStr = hits.length === 0
+        ? `0 intersections`
+        : hits.map(function(x) { return `(${Number(x.toFixed(2))}, ${Number(c.toFixed(2))})`; }).join(', ');
+
+      const oneToOneHere = hits.length <= 1;
+      const ontoHere = !inCod ? null : hits.length >= 1;
+
+      const codBadge = inCod
+        ? `y = ${c} is inside Codomain ${fn.codomainLabel}`
+        : `y = ${c} is OUTSIDE Codomain ${fn.codomainLabel}`;
+
+      const otoHtml = oneToOneHere
+        ? `<div class="readout-item readout-item--ok"><strong>One-to-One at y = ${c}:</strong> ${hits.length} hit (≤ 1). ${fn.oneToOne === 'yes' ? 'Passes for ALL c!' : 'Passes here, but check other c values!'}</div>`
+        : `<div class="readout-item readout-item--warn"><strong>One-to-One FAILS at y = ${c}:</strong> ${hits.length} hits (> 1)! Horizontal line crosses multiple points.</div>`;
+
+      let ontoHtml = '';
+      if (!inCod) {
+        ontoHtml = `<div class="readout-item"><strong>Onto Test at y = ${c}:</strong> Ignored for onto test because ${c} ∉ Codomain ${fn.codomainLabel}.</div>`;
+      } else if (ontoHere) {
+        ontoHtml = `<div class="readout-item readout-item--ok"><strong>Onto at y = ${c}:</strong> ${hits.length} hit (≥ 1) inside Codomain. ${fn.onto === 'yes' ? 'Covered everywhere in B!' : 'Covered here, but check other values in B!'}</div>`;
+      } else {
+        ontoHtml = `<div class="readout-item readout-item--warn"><strong>Onto FAILS at y = ${c}:</strong> 0 hits! ${c} ∈ Codomain ${fn.codomainLabel} is not in the Range.</div>`;
+      }
+
+      box.innerHTML = `
+        <div class="readout-item">
+          <strong>Intersections at y = ${c}:</strong> <span class="mono">${hits.length}</span> (${hitStr})<br>
+          <span style="font-size:0.8rem; color:var(--on-surface-variant);">${codBadge}</span>
+        </div>
+        ${otoHtml}
+        ${ontoHtml}
+      `;
+    }
+
+    function updateNotesBoxForFn(fn) {
+      const title = document.getElementById('fn-notes-title');
+      if (title) title.textContent = `Write in Your Notes (${fn.label}) → Then Check`;
+      const hintBox = document.getElementById('fn-notes-hint');
+      if (hintBox) {
+        hintBox.hidden = true;
+        hintBox.textContent = fn.hint;
+      }
+      const fb = document.getElementById('fn-notes-feedback');
+      if (fb) fb.innerHTML = '';
+
+      ['note-domain','note-codomain','note-range','note-one-to-one','note-onto'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      updateNotesBoxStatus();
+    }
+
+    function updateNotesBoxStatus() {
+      const badge = document.getElementById('fn-notes-status');
+      if (!badge) return;
+      const done = !!appState.completed[`fn-${appState.activeFnId}`];
+      badge.textContent = done ? `Verified ✓` : `Unchecked`;
+      badge.style.background = done ? 'var(--positive-bg)' : 'var(--primary-container)';
+      badge.style.color = done ? 'var(--positive-ink)' : 'var(--on-primary-container)';
+      badge.style.borderColor = done ? 'var(--positive-border)' : 'var(--primary-border)';
+    }
+
+    function toggleFnNoteHint() {
+      const box = document.getElementById('fn-notes-hint');
+      if (!box) return;
+      const fn = FN_EXAMPLES[appState.activeFnId];
+      box.textContent = fn.hint;
+      box.hidden = !box.hidden;
+    }
+
+    function checkExampleFnNotes() {
+      const fn = FN_EXAMPLES[appState.activeFnId];
+      const d = (document.getElementById('note-domain') || {}).value;
+      const c = (document.getElementById('note-codomain') || {}).value;
+      const r = (document.getElementById('note-range') || {}).value;
+      const o1 = (document.getElementById('note-one-to-one') || {}).value;
+      const on = (document.getElementById('note-onto') || {}).value;
+      const fb = document.getElementById('fn-notes-feedback');
+      if (!fb) return;
+
+      if (!d || !c || !r || !o1 || !on) {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Please fill in all five fields from your written notes before checking.</div>`;
+        return;
+      }
+
+      const wrongs = [];
+      if (d !== fn.domain) wrongs.push(`Domain`);
+      if (c !== fn.codomain) wrongs.push(`Codomain`);
+      if (r !== fn.range) wrongs.push(`Range`);
+      if (o1 !== fn.oneToOne) wrongs.push(`One-to-One`);
+      if (on !== fn.onto) wrongs.push(`Onto`);
+
+      if (wrongs.length === 0) {
+        appState.completed[`fn-${fn.id}`] = true;
+        updateNotesBoxStatus();
+        updateProgressUI();
+        saveAppState();
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--pass"><strong>Verified!</strong> All 5 properties for ${fn.label} match your notes. ${fn.hint}</div>`;
+      } else {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint"><strong>Recheck:</strong> ${wrongs.join(', ')}. Toggle the Domain/Codomain/Range overlays and slide y = c to double-check!</div>`;
+      }
+    }
+
+    // =========================================================================
+    // PART B: VERTICAL NUMBER LINE & DECIMAL SNIPPER
+    // =========================================================================
+    function truncVal(x) {
+      return x < 0 ? Math.ceil(x) : Math.floor(x);
+    }
+
+    function setVnlValue(val) {
+      const numVal = Number(val);
+      if (isNaN(numVal)) return;
+      appState.vnlX = numVal;
+      const slider = document.getElementById('vnl-slider');
+      const numInput = document.getElementById('vnl-number');
+      if (slider) slider.value = String(Math.max(-6, Math.min(6, numVal)));
+      if (numInput) numInput.value = String(numVal);
+      renderVnl();
+      saveAppState();
+    }
+
+    function syncXFromSlider(val) {
+      const numVal = parseFloat(val);
+      if (isNaN(numVal)) return;
+      appState.vnlX = numVal;
+      const numInput = document.getElementById('vnl-number');
+      if (numInput) numInput.value = String(numVal);
+      renderVnl();
+      saveAppState();
+    }
+
+    function syncXFromNumber(val) {
+      const numVal = parseFloat(val);
+      if (isNaN(numVal)) return;
+      appState.vnlX = numVal;
+      const slider = document.getElementById('vnl-slider');
+      if (slider) slider.value = String(Math.max(-6, Math.min(6, numVal)));
+      renderVnl();
+      saveAppState();
+    }
+
+    function toggleSnipVisual() {
+      appState.snipped = !appState.snipped;
+      renderSnipper();
+      saveAppState();
+    }
+
+    function renderSnipper() {
+      const x = appState.vnlX;
+      const display = document.getElementById('snipper-display');
+      const note = document.getElementById('snipper-note');
+      const btn = document.getElementById('snip-toggle-btn');
+      if (!display || !note || !btn) return;
+
+      const fixed = Number(x.toFixed(4)).toString();
+      const parts = fixed.split('.');
+      const intPart = parts[0];
+      const decPart = parts.length > 1 ? `.${parts[1]}` : `.0`;
+      const t = truncVal(x);
+
+      btn.textContent = appState.snipped ? `Restore Decimals` : `Snip Decimals`;
+      display.innerHTML = `
+        <span style="color:var(--on-surface-variant); font-size:0.95rem; margin-right:0.35rem;">trunc(${fixed}) =</span>
+        <span class="snip-int">${intPart}</span>
+        <span class="snip-dec ${appState.snipped ? 'snipped' : ''}">${decPart}</span>
+        <span style="color:var(--positive-ink); margin-left:0.35rem;">= ${t}</span>
+      `;
+
+      if (x < 0 && Math.abs(x - Math.round(x)) > 1e-9) {
+        note.textContent = `Because x < 0, snipping off ${decPart} moves toward 0, matching ceiling ⌈x⌉ = ${Math.ceil(x)} (and NOT floor ⌊x⌋ = ${Math.floor(x)}).`;
+      } else {
+        note.textContent = `Snipping off ${decPart} leaves the integer part ${t}, matching floor ⌊x⌋ = ${Math.floor(x)}.`;
+      }
+    }
+
+    function renderVnl() {
+      const x = appState.vnlX;
+      const fl = Math.floor(x);
+      const ce = Math.ceil(x);
+      const tr = truncVal(x);
+
+      const rx = document.getElementById('vnl-readout-x');
+      if (rx) rx.textContent = `x = ${Number(x.toFixed(4))}`;
+      const ofl = document.getElementById('out-floor');
+      if (ofl) ofl.textContent = String(fl);
+      const oce = document.getElementById('out-ceil');
+      if (oce) oce.textContent = String(ce);
+      const otr = document.getElementById('out-trunc');
+      if (otr) otr.textContent = String(tr);
+
+      renderSnipper();
+
+      const svg = document.getElementById('vnl-svg');
+      if (!svg) return;
+
+      const centerInt = Math.round(x);
+      const topInt = centerInt + 3;
+      const botInt = centerInt - 3;
+
+      const topY = 36;
+      const botY = 354;
+      const spineX = 150;
+
+      function mapY(val) {
+        return topY + ((topInt - val) / (topInt - botInt)) * (botY - topY);
+      }
+
+      let parts = [];
+
+      // Defs for arrowheads
+      parts.push(`
+        <defs>
+          <marker id="arrow-ceil" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+          </marker>
+          <marker id="arrow-floor" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--purple)"/>
+          </marker>
+          <marker id="arrow-trunc" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--amber)"/>
+          </marker>
+        </defs>
+      `);
+
+      // Column headers
+      parts.push(`<text x="64" y="18" text-anchor="middle" class="svg-gutter-title">INPUT x</text>`);
+      parts.push(`<text x="${spineX}" y="18" text-anchor="middle" class="svg-gutter-title">INTEGERS</text>`);
+      parts.push(`<text x="295" y="18" text-anchor="middle" class="svg-gutter-title">TARGET VALUES</text>`);
+
+      // Horizontal integer rungs & labels
+      for (let n = botInt; n <= topInt; n++) {
+        const py = mapY(n);
+        parts.push(`<line x1="115" y1="${py.toFixed(1)}" x2="410" y2="${py.toFixed(1)}" class="vnl-rung"/>`);
+        parts.push(`<line x1="${spineX - 8}" y1="${py.toFixed(1)}" x2="${spineX + 8}" y2="${py.toFixed(1)}" class="vnl-int-tick"/>`);
+        parts.push(`<text x="${spineX - 15}" y="${(py + 4.5).toFixed(1)}" text-anchor="end" class="vnl-int-label">${n}</text>`);
+      }
+
+      // Main vertical spine
+      parts.push(`<line x1="${spineX}" y1="${topY - 12}" x2="${spineX}" y2="${botY + 12}" class="vnl-spine"/>`);
+
+      // Real input x marker on LEFT side of the spine (no overlap with numbers!)
+      const xy = mapY(x);
+      parts.push(`<line x1="98" y1="${xy.toFixed(1)}" x2="380" y2="${xy.toFixed(1)}" class="vnl-x-line"/>`);
+      parts.push(`<rect x="10" y="${(xy - 13).toFixed(1)}" width="88" height="26" rx="2" class="vnl-x-badge"/>`);
+      parts.push(`<text x="54" y="${(xy + 4).toFixed(1)}" text-anchor="middle" class="vnl-x-text">x = ${Number(x.toFixed(2))}</text>`);
+      parts.push(`<circle cx="${spineX}" cy="${xy.toFixed(1)}" r="5.5" fill="var(--amber)" stroke="var(--on-surface)" stroke-width="1.5"/>`);
+
+      const isExactInt = Math.abs(x - Math.round(x)) < 1e-6;
+      const ceilY = mapY(ce);
+      const floorY = mapY(fl);
+      const truncY = mapY(tr);
+
+      if (isExactInt) {
+        parts.push(`<circle cx="215" cy="${xy.toFixed(1)}" r="5.5" fill="var(--primary)"/>`);
+        parts.push(`<text x="228" y="${(xy + 4).toFixed(1)}" class="vnl-tag-ceil">⌊x⌋ = ⌈x⌋ = trunc(x) = ${fl}</text>`);
+      } else {
+        // Upward arrow for Ceiling (lane x = 200)
+        parts.push(`<line x1="200" y1="${(xy - 2).toFixed(1)}" x2="200" y2="${(ceilY + 5).toFixed(1)}" class="vnl-arrow-ceil" marker-end="url(#arrow-ceil)"/>`);
+        parts.push(`<circle cx="200" cy="${ceilY.toFixed(1)}" r="4.5" fill="var(--primary)"/>`);
+        parts.push(`<text x="210" y="${(ceilY - 6).toFixed(1)}" class="vnl-tag-ceil">↑ ⌈x⌉ = ${ce}</text>`);
+
+        // Downward arrow for Floor (lane x = 250)
+        parts.push(`<line x1="250" y1="${(xy + 2).toFixed(1)}" x2="250" y2="${(floorY - 5).toFixed(1)}" class="vnl-arrow-floor" marker-end="url(#arrow-floor)"/>`);
+        parts.push(`<circle cx="250" cy="${floorY.toFixed(1)}" r="4.5" fill="var(--purple)"/>`);
+        parts.push(`<text x="260" y="${(floorY + 14).toFixed(1)}" class="vnl-tag-floor">↓ ⌊x⌋ = ${fl}</text>`);
+
+        // Truncation lane (lane x = 335)
+        const dirSign = truncY < xy ? -5 : 5;
+        parts.push(`<line x1="335" y1="${xy.toFixed(1)}" x2="335" y2="${(truncY - dirSign).toFixed(1)}" class="vnl-arrow-trunc" marker-end="url(#arrow-trunc)"/>`);
+        parts.push(`<circle cx="335" cy="${truncY.toFixed(1)}" r="4.5" fill="var(--amber)"/>`);
+        const truncLabelY = tr === ce ? truncY + 14 : truncY - 6;
+        parts.push(`<text x="344" y="${truncLabelY.toFixed(1)}" class="vnl-tag-trunc">trunc = ${tr}</text>`);
+      }
+
+      svg.innerHTML = parts.join('');
+    }
+
+    // =========================================================================
+    // PART B: EXAMPLES 5.22-5.24 CHECKER & PEEL-BACK CHECKER
+    // =========================================================================
+    function checkGroup(groupKey) {
+      const expected = GROUP_ANSWERS[groupKey];
+      const fb = document.getElementById(`fb-${groupKey}`);
+      if (!expected || !fb) return;
+
+      let allCorrect = true;
+      let missing = 0;
+
+      Object.keys(expected).forEach(function(inputId) {
+        const el = document.getElementById(inputId);
+        if (!el) return;
+        const raw = el.value.trim();
+        el.classList.remove('is-correct', 'is-wrong');
+        if (raw === '') {
+          missing++;
+          allCorrect = false;
+          return;
+        }
+        const parsed = Number(raw);
+        if (!isNaN(parsed) && parsed === expected[inputId]) {
+          el.classList.add('is-correct');
+          appState.savedInputs[inputId] = raw;
+        } else {
+          el.classList.add('is-wrong');
+          allCorrect = false;
+        }
+      });
+
+      if (missing > 0) {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Fill in all blanks (${missing} remaining), then click Check.</div>`;
+      } else if (allCorrect) {
+        appState.completed[`group-${groupKey}`] = true;
+        updateProgressUI();
+        saveAppState();
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--pass"><strong>All verified!</strong> Example ${groupKey.slice(0,1)}.${groupKey.slice(1)} is complete.</div>`;
+      } else {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Amber boxes need another look—click "Test" beside any row to see it on the vertical number line.</div>`;
+      }
+    }
+
+    function peelNextStep(key) {
+      const maxSteps = PEEL_DATA[key].length;
+      if (appState.peelIndex[key] < maxSteps) {
+        appState.peelIndex[key]++;
+        if (appState.peelIndex[key] === maxSteps) {
+          appState.completed[`peel-${key}`] = true;
+          updateProgressUI();
+        }
+        renderPeel(key);
+        saveAppState();
+      }
+    }
+
+    function resetPeel(key) {
+      appState.peelIndex[key] = 0;
+      renderPeel(key);
+      saveAppState();
+    }
+
+    function renderPeel(key) {
+      const container = document.getElementById(`peel-steps-${key}`);
+      const btn = document.getElementById(`peel-btn-${key}`);
+      const steps = PEEL_DATA[key];
+      const count = appState.peelIndex[key] || 0;
+      if (container) {
+        let html = '';
+        for (let i = 0; i < count; i++) {
+          const isFinal = i === steps.length - 1;
+          html += `<div class="peel-step ${isFinal ? 'peel-step--final' : ''}">${steps[i]}</div>`;
+        }
+        container.innerHTML = html;
+        renderMathIn(container);
+      }
+      if (btn) {
+        btn.textContent = count >= steps.length
+          ? `All Layers Revealed (${count} / ${steps.length})`
+          : `Peel Next Layer (${count} / ${steps.length})`;
+      }
+    }
+
+    // =========================================================================
+    // PRACTICE & HOMEWORK: EXERCISE 5.4
+    // =========================================================================
+    function toggleHint(hintId) {
+      const box = document.getElementById(hintId);
+      if (!box) return;
+      box.hidden = !box.hidden;
+    }
+
+    function parseFractionOrFloat(str) {
+      const clean = str.replace(/\s+/g, '');
+      if (clean.includes('/')) {
+        const parts = clean.split('/');
+        if (parts.length !== 2) return NaN;
+        const num = parseFloat(parts[0]);
+        const den = parseFloat(parts[1]);
+        if (isNaN(num) || isNaN(den) || den === 0) return NaN;
+        return num / den;
+      }
+      return parseFloat(clean);
+    }
+
+    function checkExQ1() {
+      const o1 = (document.getElementById('q1-1to1') || {}).value;
+      const on = (document.getElementById('q1-onto') || {}).value;
+      const fb = document.getElementById('fb-q1');
+      if (!fb) return;
+      if (!o1 || !on) {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Select both One-to-One and Onto answers first.</div>`;
+        return;
+      }
+      if (o1 === 'yes' && on === 'no') {
+        appState.completed['ex-q1'] = true;
+        const card = document.getElementById('ex-card-q1');
+        if (card) card.classList.add('ex-card--done');
+        updateProgressUI();
+        saveAppState();
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--pass"><strong>Verified!</strong> $f$ is one-to-one (distinct $x \\in \\mathbb{Z}^+$ map to distinct $3x+3$) and NOT onto (range $\\{6, 9, 12, \\dots\\} \\ne \\mathbb{Z}^+$).</div>`;
+        renderMathIn(fb);
+      } else {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Not quite. Remember both $x$ and $y$ are restricted to $\\mathbb{Z}^+ = \\{1, 2, 3, \\dots\\}$. Try the hint to see the dots!</div>`;
+        renderMathIn(fb);
+      }
+    }
+
+    function checkExQ2() {
+      const d = (document.getElementById('q2-domain') || {}).value;
+      const c = (document.getElementById('q2-codomain') || {}).value;
+      const o1 = (document.getElementById('q2-1to1') || {}).value;
+      const on = (document.getElementById('q2-onto') || {}).value;
+      const fb = document.getElementById('fb-q2');
+      if (!fb) return;
+      if (!d || !c || !o1 || !on) {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Complete all four parts (a, c, d) before checking.</div>`;
+        return;
+      }
+      if (d === 'R+' && c === 'R' && o1 === 'yes' && on === 'no') {
+        appState.completed['ex-q2'] = true;
+        const card = document.getElementById('ex-card-q2');
+        if (card) card.classList.add('ex-card--done');
+        updateProgressUI();
+        saveAppState();
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--pass"><strong>Verified!</strong> Domain is $\\mathbb{R}^+$, Codomain is $\\mathbb{R}$, $g$ is one-to-one, and $g$ is NOT onto because range $(0, +\\infty) \\ne \\mathbb{R}$.</div>`;
+        renderMathIn(fb);
+      } else {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Recheck the domain/codomain from $g: \\mathbb{R}^+ \\to \\mathbb{R}$ and compare range $(0, +\\infty)$ against codomain $\\mathbb{R}$.</div>`;
+        renderMathIn(fb);
+      }
+    }
+
+    function checkQ3(sub) {
+      const specs = {
+        a: { target: -512, tol: 1e-6, display: `-512` },
+        b: { target: 0.6, tol: 1e-4, display: `3/5 = 0.6` },
+        c: { target: 44370.53125, tol: 0.05, display: `1419857/32 = 44370.53125` },
+        d: { target: -0.53625, tol: 1e-3, display: `-17.16/32 = -429/800 = -0.53625` }
+      };
+      const spec = specs[sub];
+      const inp = document.getElementById(`ans-q3${sub}`);
+      const fb = document.getElementById(`fb-q3${sub}`);
+      if (!spec || !inp || !fb) return;
+
+      const raw = inp.value.trim();
+      if (!raw) {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Enter your final value before checking.</div>`;
+        return;
+      }
+      const val = parseFractionOrFloat(raw);
+      if (!isNaN(val) && Math.abs(val - spec.target) <= spec.tol) {
+        appState.completed[`ex-q3${sub}`] = true;
+        appState.savedInputs[`ans-q3${sub}`] = raw;
+        const card = document.getElementById(`ex-card-q3${sub}`);
+        if (card) card.classList.add('ex-card--done');
+        updateProgressUI();
+        saveAppState();
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--pass"><strong>Verified!</strong> Exact value: <span class="mono">${spec.display}</span>.</div>`;
+      } else {
+        fb.innerHTML = `<div class="feedback-banner feedback-banner--hint">Not quite. Open the Step-by-Step Hint to check each floor, ceiling, and truncation piece from the inside out.</div>`;
+      }
+    }
+
+    // =========================================================================
+    // STARTUP & RESTORE
+    // =========================================================================
+    async function initWorkshop() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.activeTab) appState.activeTab = saved.activeTab;
+            if (typeof saved.showAll === 'boolean') appState.showAll = saved.showAll;
+            if (saved.activeFnId) appState.activeFnId = saved.activeFnId;
+            if (typeof saved.cVal === 'number') appState.cVal = saved.cVal;
+            if (saved.overlays) appState.overlays = saved.overlays;
+            if (typeof saved.vnlX === 'number') appState.vnlX = saved.vnlX;
+            if (typeof saved.snipped === 'boolean') appState.snipped = saved.snipped;
+            if (saved.peelIndex) appState.peelIndex = saved.peelIndex;
+            if (saved.completed) appState.completed = saved.completed;
+            if (saved.savedInputs) appState.savedInputs = saved.savedInputs;
+          }
+        }
+      } catch (e) {
+        // Proceed with defaults
+      }
+
+      // Restore checkboxes & saved values
+      const ovD = document.getElementById('ov-domain');
+      const ovC = document.getElementById('ov-codomain');
+      const ovR = document.getElementById('ov-range');
+      if (ovD) ovD.checked = !!appState.overlays.domain;
+      if (ovC) ovC.checked = !!appState.overlays.codomain;
+      if (ovR) ovR.checked = !!appState.overlays.range;
+
+      Object.keys(appState.savedInputs).forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.value = appState.savedInputs[id];
+      });
+      ['q1','q2','q3a','q3b','q3c','q3d'].forEach(function(k) {
+        if (appState.completed[`ex-${k}`]) {
+          const card = document.getElementById(`ex-card-${k}`);
+          if (card) card.classList.add('ex-card--done');
+        }
+      });
+
+      const showBtn = document.getElementById('show-all-btn');
+      if (showBtn) {
+        showBtn.setAttribute('aria-pressed', appState.showAll ? 'true' : 'false');
+        showBtn.textContent = appState.showAll ? `Tabbed View` : `View All Sections`;
+      }
+
+      applyTabVisibility();
+      selectExampleFn(appState.activeFnId);
+      setVnlValue(appState.vnlX);
+      renderPeel('525');
+      renderPeel('526');
+      updateProgressUI();
+
+      // Render math once DOM is populated
+      renderMathIn(document.body);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initWorkshop);
+  </script>
+</body>
+</html>
