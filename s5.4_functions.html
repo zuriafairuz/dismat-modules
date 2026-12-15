@@ -1853,7 +1853,7 @@
               <span class="callout-tag" style="color:var(--primary);">Exercise 5.4 · Question 3(b)</span>
               <span class="page-anchor-outline">p. 126</span>
             </div>
-            <p>Evaluate: $$\frac{\operatorname{trunc}(2.44 + 4.63) - \lceil \pi \rceil}{\lceil 8.001 - 3.5 \rceil}$$</p>
+            <p>Evaluate: $$\frac{\operatorname{trunc}(2.44 + 4.63) - \lfloor \pi \rfloor}{\lceil 8.001 - 3.5 \rceil}$$</p>
             <div class="field-row" style="margin-top:0.75rem;">
               <div class="field-group" style="max-width: 240px;">
                 <label for="ans-q3b">Final Value for 3(b) (fraction or decimal)</label>
@@ -1865,8 +1865,8 @@
             <div id="fb-q3b"></div>
             <div id="hint-q3b" class="hint-box" hidden>
               <p><strong>Step 1:</strong> $\operatorname{trunc}(2.44 + 4.63) = \operatorname{trunc}(7.07) = 7$.</p>
-              <p><strong>Step 2:</strong> $\lceil \pi \rceil = \lceil 3.1416\dots \rceil = 4$, and $\lceil 8.001 - 3.5 \rceil = \lceil 4.501 \rceil = 5$.</p>
-              <p><strong>Step 3:</strong> Combine $\frac{7 - 4}{5}$.</p>
+              <p><strong>Step 2:</strong> $\lfloor \pi \rfloor = \lfloor 3.1416\dots \rfloor = 3$, and $\lceil 8.001 - 3.5 \rceil = \lceil 4.501 \rceil = 5$.</p>
+              <p><strong>Step 3:</strong> Combine $\frac{7 - 3}{5}$.</p>
             </div>
           </article>
 
@@ -1876,7 +1876,7 @@
               <span class="callout-tag" style="color:var(--primary);">Exercise 5.4 · Question 3(c)</span>
               <span class="page-anchor-outline">p. 126</span>
             </div>
-            <p>Evaluate: $$\left(\frac{\lceil 5.98 \times \lceil -3.67 \rceil \rceil}{\operatorname{trunc}\!\left(\sqrt[3]{-8.99}\right)}\right)^{\lceil 5.0 \rceil}$$</p>
+            <p>Evaluate: $$\left(\frac{\lfloor 5.98 \times \lceil -3.67 \rceil \rfloor}{\operatorname{trunc}\!\left(\sqrt[3]{-8.99}\right)}\right)^{\lfloor 5.0 \rfloor}$$</p>
             <div class="field-row" style="margin-top:0.75rem;">
               <div class="field-group" style="max-width: 260px;">
                 <label for="ans-q3c">Final Value for 3(c) (exact fraction or decimal)</label>
@@ -1887,9 +1887,9 @@
             </div>
             <div id="fb-q3c"></div>
             <div id="hint-q3c" class="hint-box" hidden>
-              <p><strong>Step 1:</strong> $\lceil -3.67 \rceil = -3$, so $5.98 \times (-3) = -17.94$, and $\lceil -17.94 \rceil = -17$.</p>
-              <p><strong>Step 2:</strong> $\sqrt[3]{-8.99} \approx -2.079$, so $\operatorname{trunc}(\sqrt[3]{-8.99}) = -2$. Also $\lceil 5.0 \rceil = 5$.</p>
-              <p><strong>Step 3:</strong> Compute $\left(\frac{-17}{-2}\right)^5 = (8.5)^5$.</p>
+              <p><strong>Step 1:</strong> $\lceil -3.67 \rceil = -3$, so $5.98 \times (-3) = -17.94$, and $\lfloor -17.94 \rfloor = -18$.</p>
+              <p><strong>Step 2:</strong> $\sqrt[3]{-8.99} \approx -2.079$, so $\operatorname{trunc}(\sqrt[3]{-8.99}) = -2$. Also $\lfloor 5.0 \rfloor = 5$.</p>
+              <p><strong>Step 3:</strong> Compute $\left(\frac{-18}{-2}\right)^5 = (9)^5$.</p>
             </div>
           </article>
 
