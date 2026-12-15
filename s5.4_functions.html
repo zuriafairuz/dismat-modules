@@ -1403,16 +1403,16 @@
                 <label for="note-one-to-one">One-to-One?</label>
                 <select id="note-one-to-one" class="select-input">
                   <option value="">Select…</option>
-                  <option value="yes">Yes (≤ 1 hit for every y)</option>
-                  <option value="no">No (some y has ≥ 2 hits)</option>
+                  <option value="yes">Yes because the horizontal line hits at most 1 point on the graph.</option>
+                  <option value="no">No because the horizontal line hits more than 1 point on the graph.</option>
                 </select>
               </div>
               <div class="field-group">
                 <label for="note-onto">Onto?</label>
                 <select id="note-onto" class="select-input">
                   <option value="">Select…</option>
-                  <option value="yes">Yes (Range = Codomain)</option>
-                  <option value="no">No (Range ≠ Codomain)</option>
+                  <option value="yes">Yes because the Range = Codomain.</option>
+                  <option value="no">No because the Range ≠ Codomain.</option>
                 </select>
               </div>
             </div>
@@ -1443,15 +1443,15 @@
         <!-- Classroom Analogy -->
         <div class="analogy-grid">
           <div class="analogy-card">
-            <h3>Floor: Look Down to the Classroom Floor</h3>
-            <p>Imagine standing in a classroom at height $x$. The <strong>floor</strong> is beneath your feet at the bottom—so $\lfloor x \rfloor$ moves <strong>down</strong> to the greatest integer $\le x$.</p>
+            <h3>Floor: Left and right brackets with bottom bars</h3>
+            <p>Imagine the vertical number line with $x$ placed between two integers. The <strong>floor</strong> is the integer at the bottom of the number line, $\lfloor x \rfloor$ moves <strong>down</strong> to the greatest integer $\le x$.</p>
           </div>
           <div class="analogy-card">
-            <h3>Ceiling: Look Up to the Classroom Ceiling</h3>
-            <p>The <strong>ceiling</strong> is above your head at the top—so $\lceil x \rceil$ moves <strong>up</strong> to the least integer $\ge x$.</p>
+            <h3>Ceiling: Left and right brackets with top bars</h3>
+            <p>The <strong>ceiling</strong> is the integer at the top of the number line, so $\lceil x \rceil$ moves <strong>up</strong> to the least integer $\ge x$.</p>
           </div>
           <div class="analogy-card analogy-card--amber">
-            <h3>Truncation: Snip Off the Decimals</h3>
+            <h3>Truncation: Deletes the Decimals</h3>
             <p>Truncation does not look up or down—it simply <strong>deletes the decimal part</strong> of $x$ (moving toward $0$ on the number line).</p>
           </div>
         </div>
@@ -2084,7 +2084,7 @@
         `Layer 1 (Innermost sums & truncation): $-17.8 + 1.9 = -15.9$, and $\\operatorname{trunc}(-2.7) = -2$, so $1.4 + (-2) = -0.6$.`,
         `Layer 2 (Floor & ceiling): $\\lfloor -15.9 \\rfloor = -16$, $\\lceil -0.6 \\rceil = 0$, and $\\lfloor -2.7 \\rfloor = -3$.`,
         `Layer 3 (Simplify fraction): $\\dfrac{-16 - 0}{-3} = \\dfrac{-16}{-3} = \\dfrac{16}{3}$.`,
-        `Final Step (Outer ceiling function): $\\lceil\\dfrac{16}{3}\\rceil = \\lceil 5.333... \\rceil =5$.`
+        `Final Step (Outer ceiling function): $\\left\\lceil\\dfrac{16}{3}\\right\\rceil = \\lceil 5.333... \\rceil =6$.`
       ]
     };
 
